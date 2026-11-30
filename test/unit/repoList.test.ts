@@ -12,7 +12,7 @@ import {
 } from '../../src/data/listRepo'
 import { finishShopping } from '../../src/data/tripsRepo'
 import { resetDb } from '../helpers/db'
-import { amount, packOf } from '../helpers/records'
+import { amount, measuredPackOf, packOf } from '../helpers/records'
 
 const NOW = 1_700_000_000_000
 
@@ -143,6 +143,19 @@ describe('the list', () => {
     await expect(updateEntry(entryId, { amount: packOf(1, 100) })).rejects.toThrow()
     await expect(updateEntry(entryId, { amount: packOf(1, 2.5) })).rejects.toThrow()
     await expect(updateEntry(entryId, { amount: packOf(1.5, 4) })).rejects.toThrow()
+  })
+
+  it('keeps a pack measured in grams, and refuses an empty one or one over ten thousand', async () => {
+    const entryId = await addToList(await createItem('פסטה', NOW), NOW)
+
+    await updateEntry(entryId, { amount: measuredPackOf(2, 500, 'gram') })
+    expect((await allRecords()).entries[0].amount).toEqual(measuredPackOf(2, 500, 'gram'))
+
+    await updateEntry(entryId, { amount: measuredPackOf(1, 1, 'liter') })
+    expect((await allRecords()).entries[0].amount).toEqual(measuredPackOf(1, 1, 'liter'))
+
+    await expect(updateEntry(entryId, { amount: measuredPackOf(1, 0, 'gram') })).rejects.toThrow()
+    await expect(updateEntry(entryId, { amount: measuredPackOf(1, 10_001, 'milliliter') })).rejects.toThrow()
   })
 })
 

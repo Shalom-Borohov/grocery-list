@@ -8,6 +8,11 @@ describe('typed quantity', () => {
     expect(parseQuantityText('2', 'pack')).toBe(2)
   })
 
+  it('reads whole numbers in מ״ל, and calls a fraction there invalid', () => {
+    expect(parseQuantityText('750', 'milliliter')).toBe(750)
+    expect(parseQuantityText('0.5', 'milliliter')).toBe(INVALID_AMOUNT)
+  })
+
   it('calls a fraction invalid where only whole numbers go', () => {
     expect(parseQuantityText('1.5', 'unit')).toBe(INVALID_AMOUNT)
     expect(parseQuantityText('250,5', 'gram')).toBe(INVALID_AMOUNT)
@@ -45,19 +50,34 @@ describe('typed quantity', () => {
 
 describe('typed pack size', () => {
   it('reads a whole number from 2 to 99', () => {
-    expect(parsePackSizeText('2')).toBe(2)
-    expect(parsePackSizeText(' 24 ')).toBe(24)
-    expect(parsePackSizeText('99')).toBe(99)
+    expect(parsePackSizeText('2', 'unit')).toBe(2)
+    expect(parsePackSizeText(' 24 ', 'unit')).toBe(24)
+    expect(parsePackSizeText('99', 'unit')).toBe(99)
   })
 
   it('reads blank text as nothing typed yet', () => {
-    expect(parsePackSizeText('')).toBeUndefined()
+    expect(parsePackSizeText('', 'unit')).toBeUndefined()
+    expect(parsePackSizeText('', 'gram')).toBeUndefined()
   })
 
   it('calls anything outside 2 to 99, or not whole, invalid', () => {
-    expect(parsePackSizeText('1')).toBe(INVALID_AMOUNT)
-    expect(parsePackSizeText('100')).toBe(INVALID_AMOUNT)
-    expect(parsePackSizeText('2.5')).toBe(INVALID_AMOUNT)
-    expect(parsePackSizeText('12,')).toBe(INVALID_AMOUNT)
+    expect(parsePackSizeText('1', 'unit')).toBe(INVALID_AMOUNT)
+    expect(parsePackSizeText('100', 'unit')).toBe(INVALID_AMOUNT)
+    expect(parsePackSizeText('2.5', 'unit')).toBe(INVALID_AMOUNT)
+    expect(parsePackSizeText('12,', 'unit')).toBe(INVALID_AMOUNT)
+  })
+
+  it('reads a pack in grams or מ״ל as a whole number up to ten thousand', () => {
+    expect(parsePackSizeText('500', 'gram')).toBe(500)
+    expect(parsePackSizeText('1', 'milliliter')).toBe(1)
+    expect(parsePackSizeText('10000', 'gram')).toBe(10_000)
+    expect(parsePackSizeText('10001', 'gram')).toBe(INVALID_AMOUNT)
+    expect(parsePackSizeText('0.5', 'milliliter')).toBe(INVALID_AMOUNT)
+  })
+
+  it('reads a pack in ק״ג or ליטר with up to three decimals', () => {
+    expect(parsePackSizeText('1,5', 'liter')).toBe(1.5)
+    expect(parsePackSizeText('0.25', 'kilogram')).toBe(0.25)
+    expect(parsePackSizeText('0', 'kilogram')).toBe(INVALID_AMOUNT)
   })
 })

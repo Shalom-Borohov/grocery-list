@@ -12,6 +12,12 @@
   gap: var(--price-label-gap);
 }
 
+.price-field-last-time {
+  display: flex;
+  flex-direction: column;
+  min-height: calc(var(--app-stack-gap) - var(--price-label-gap) + var(--app-tap));
+}
+
 .price-field-hint {
   align-self: flex-start;
   margin-top: calc(var(--app-stack-gap) - var(--price-label-gap));

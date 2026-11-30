@@ -7,7 +7,7 @@ import { resetDb } from '../helpers/db'
 import { expectElementsInOrder, sheetOf, swipeOption } from '../helpers/ionic'
 import { modalDismissed } from '../helpers/overlays'
 import { fakeShrunkPhoto, PHOTO_URL, stubObjectUrls } from '../helpers/photo'
-import { amount, packOf } from '../helpers/records'
+import { amount, measuredPackOf, packOf } from '../helpers/records'
 import { currentPath, renderAt } from '../helpers/renderAt'
 
 const NOW = 1_700_000_000_000
@@ -57,6 +57,22 @@ describe('the list', () => {
 
     expect(soap).toHaveTextContent(/^1אריזה ×4$/)
     expect(screen.getByRole('button', { name: 'כמות ומחיר: טישו · 3 אריזות של 10' })).toHaveTextContent(/^3אריזה ×10$/)
+  })
+
+  it('shows a pack measured by weight or volume as the number of packs, with what is in each under it', async () => {
+    await addToList(await createItem('פסטה', NOW), NOW, measuredPackOf(2, 500, 'gram'))
+    await addToList(await createItem('מים', NOW), NOW + 1, measuredPackOf(1, 1.5, 'liter'))
+    await addToList(await createItem('שמן זית', NOW), NOW + 2, amount(750, 'milliliter'))
+
+    renderAt('/tabs/list')
+
+    const pasta = await screen.findByRole('button', { name: 'כמות ומחיר: פסטה · 2 אריזות של 500 גרם' })
+
+    expect(pasta).toHaveTextContent(/^2×500 גרם$/)
+    expect(screen.getByRole('button', { name: 'כמות ומחיר: מים · 1 אריזה של 1.5 ליטר' })).toHaveTextContent(
+      /^1×1\.5 ליטר$/,
+    )
+    expect(screen.getByRole('button', { name: 'כמות ומחיר: שמן זית · 750 מ״ל' })).toHaveTextContent(/^750מ״ל$/)
   })
 
   it('shows a quiet "1" in the amount column of a plain amount, so the way into the sheet is never blank', async () => {

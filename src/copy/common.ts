@@ -2,6 +2,13 @@ export const SINGLE = 1
 
 const AGOROT_DIGITS = 2
 
+const PRICE_RISE_SIGN = '+'
+
+const PRICE_DROP_SIGN = '−'
+
+const shekels = (amount: number) =>
+  `₪${amount.toLocaleString('he-IL', { minimumFractionDigits: Number.isInteger(amount) ? 0 : AGOROT_DIGITS, maximumFractionDigits: AGOROT_DIGITS })}`
+
 export const COMMON_COPY = {
   list: 'רשימה',
   trips: 'קניות',
@@ -57,9 +64,10 @@ export const COMMON_COPY = {
   receiptNumber: (number: number) => `קבלה ${number}`,
   pouredCount: (count: number) => `נוספו ${count} לרשימה`,
   sameAsLastTime: (price: string) => `כמו בפעם שעברה: ${price}`,
+  signedShekels: (change: number) => `${change > 0 ? PRICE_RISE_SIGN : PRICE_DROP_SIGN}${shekels(Math.abs(change))}`,
+  sinceLastTime: (lastPrice: string) => `מהפעם שעברה (${lastPrice})`,
   photoOf: (name: string) => `התמונה של ${name}`,
-  shekels: (amount: number) =>
-    `₪${amount.toLocaleString('he-IL', { minimumFractionDigits: Number.isInteger(amount) ? 0 : AGOROT_DIGITS, maximumFractionDigits: AGOROT_DIGITS })}`,
+  shekels,
   itemCount: (count: number) => (count === SINGLE ? 'מצרך אחד' : `${count} מצרכים`),
   tripCount: (count: number) => (count === SINGLE ? 'קנייה אחת' : `${count} קניות`),
   deleteQuestion: (name: string) => `למחוק את ${name}?`,
