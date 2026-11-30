@@ -1,6 +1,6 @@
 import { useId, useState } from 'react'
 import { COMMON_COPY } from '../copy/common'
-import { INVALID_PRICE, parsePriceText } from '../domain/price'
+import { INVALID_PRICE, isPriceBeingTyped, parsePriceText, priceChange } from '../domain/price'
 import './PriceField.css'
 
 type PriceFieldProps = {
@@ -29,13 +29,24 @@ export function PriceField({ label, price, hint, description, onChange, onValidi
   const [isInvalid, setInvalid] = useState(false)
   const messageId = useId()
   const descriptionId = useId()
+  const changeId = useId()
+  const typedPrice = parsePriceText(text)
+  const changeSinceLastTime = typedPrice === INVALID_PRICE ? undefined : priceChange(typedPrice, hint)
 
-  const describedBy = [isInvalid && messageId, description && descriptionId]
+  const describedBy = [isInvalid && messageId, description && descriptionId, changeSinceLastTime !== undefined && changeId]
     .filter((id) => typeof id === 'string')
     .join(' ')
 
   function change(typed: string) {
     setText(typed)
+
+    if (isPriceBeingTyped(typed)) {
+      setInvalid(false)
+      onValidityChange?.(false)
+
+      return
+    }
+
     const parsed = parsePriceText(typed)
     const isTypedInvalid = parsed === INVALID_PRICE
 
@@ -63,6 +74,7 @@ export function PriceField({ label, price, hint, description, onChange, onValidi
             aria-invalid={isInvalid}
             aria-describedby={describedBy || undefined}
             onChange={(event) => change(event.target.value)}
+            onBlur={() => setInvalid((wasInvalid) => wasInvalid || isPriceBeingTyped(text))}
           />
         </span>
       </label>
@@ -76,10 +88,19 @@ export function PriceField({ label, price, hint, description, onChange, onValidi
           {description}
         </span>
       )}
-      {hint !== undefined && text === NO_PRICE_TEXT && (
-        <button type="button" className="quiet-button price-field-hint" onClick={() => change(priceText(hint))}>
-          {COMMON_COPY.sameAsLastTime(COMMON_COPY.shekels(hint))}
-        </button>
+      {hint !== undefined && (
+        <div className="price-field-last-time">
+          {changeSinceLastTime !== undefined && (
+            <span id={changeId} className="quiet-text price-field-description">
+              <span className="num">{COMMON_COPY.signedShekels(changeSinceLastTime)}</span> {COMMON_COPY.sinceLastTime(COMMON_COPY.shekels(hint))}
+            </span>
+          )}
+          {typedPrice === undefined && (
+            <button type="button" className="quiet-button price-field-hint" onClick={() => change(priceText(hint))}>
+              {COMMON_COPY.sameAsLastTime(COMMON_COPY.shekels(hint))}
+            </button>
+          )}
+        </div>
       )}
     </div>
   )
