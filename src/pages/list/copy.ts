@@ -16,6 +16,7 @@ export const LIST_COPY = {
   remove: 'הסרה',
   missingToggle: (isMissing: boolean) => (isMissing ? 'היה בכל זאת' : COMMON_COPY.missing),
   removeFromList: 'הסרה מהרשימה',
+  movedToLater: 'נשמר לבהמשך',
   editName: EDIT_NAME,
   editNameOf: (name: string) => `${EDIT_NAME}: ${name}`,
   rename: 'שינוי השם',

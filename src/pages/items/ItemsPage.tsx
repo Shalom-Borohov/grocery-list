@@ -4,10 +4,11 @@ import { PlusIcon } from '../../components/icons'
 import { SearchField } from '../../components/SearchField'
 import { COMMON_COPY } from '../../copy/common'
 import { useRecords } from '../../data/hooks'
-import { matchesSearch } from '../../domain/itemNames'
+import { byName, matchesSearch } from '../../domain/itemNames'
+import { laterItems } from '../../domain/laterItems'
 import type { Records } from '../../domain/types'
-import { AllItemsList } from './AllItemsList'
 import { ITEMS_COPY } from './copy'
+import { ItemLinkList } from './ItemLinkList'
 import './items.css'
 import { SetsRail } from './SetsRail'
 import { useAddMenu } from './useAddMenu'
@@ -16,16 +17,21 @@ const EMPTY_QUERY = ''
 
 function ItemsBody({ records }: { records: Records }) {
   const [query, setQuery] = useState(EMPTY_QUERY)
+  const later = laterItems(records.items, new Set(records.entries.map(({ itemId }) => itemId)))
 
   return (
     <>
+      {later.length > 0 && <ItemLinkList heading={COMMON_COPY.later} items={later} />}
       {records.sets.length > 0 && <SetsRail sets={records.sets} />}
       {records.items.length === 0 ? (
         <p className="empty-note">{ITEMS_COPY.noItems}</p>
       ) : (
         <>
           <SearchField query={query} placeholder={COMMON_COPY.search} onQueryChange={setQuery} />
-          <AllItemsList items={records.items.filter((item) => matchesSearch(item.name, query))} />
+          <ItemLinkList
+            heading={COMMON_COPY.allItems}
+            items={records.items.filter((item) => matchesSearch(item.name, query)).toSorted(byName)}
+          />
         </>
       )}
     </>

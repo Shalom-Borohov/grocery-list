@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it } from 'vitest'
-import { createItem } from '../../src/data/itemsRepo'
+import { createItem, updateItem } from '../../src/data/itemsRepo'
 import { addToList, toggleMissing, toggleTaken } from '../../src/data/listRepo'
 import { allRecords } from '../../src/data/recordsContext'
 import { deleteTrip, finishShopping, updateTrip } from '../../src/data/tripsRepo'
@@ -109,5 +109,28 @@ describe('a shopping trip', () => {
     await deleteTrip(filed.id)
     expect((await allRecords()).trips).toEqual([])
     expect(await storedPhotoBytes(filed.receiptPhotoIds[0], 'photo')).toBeUndefined()
+  })
+})
+
+describe('items to buy later on a trip', () => {
+  it('drops the mark from what was taken and keeps it on what wasn’t there', async () => {
+    const [pillow, grill] = await listOf('כרית', 'מנגל')
+
+    for (const { id } of (await allRecords()).items) {
+      await updateItem(id, { laterAt: NOW })
+    }
+
+    await toggleTaken(pillow, NOW + 1)
+    await toggleMissing(grill)
+    await finishShopping({ receipts: [] }, NOW + 2)
+
+    const marks = (await allRecords()).items.map(({ name, laterAt }) => [name, laterAt])
+
+    expect(marks.toSorted()).toEqual(
+      [
+        ['כרית', undefined],
+        ['מנגל', NOW],
+      ].toSorted(),
+    )
   })
 })

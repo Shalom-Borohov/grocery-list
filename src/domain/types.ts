@@ -106,6 +106,7 @@ export const itemSchema = object({
   verdict: optional(picklist(VERDICTS)),
   usualAmount: optional(amountSchema),
   photoId: optional(string()),
+  laterAt: optional(number()),
 })
 
 export type Item = InferOutput<typeof itemSchema>
