@@ -28,6 +28,14 @@ describe('the total of what was taken', () => {
     expect(estimate.total).toBe(12.9)
   })
 
+  it('counts a row in milliliters once, since its price is for the whole bottle', () => {
+    const estimate = takenTotal([
+      entry({ id: 'oil', itemId: 'oil', state: 'taken', amount: amount(750, 'milliliter'), price: 24.9 }),
+    ])
+
+    expect(estimate.total).toBe(24.9)
+  })
+
   it('leaves out rows still waiting, rows the shop did not have and taken rows without a price', () => {
     const estimate = takenTotal([
       entry({ id: 'milk', itemId: 'milk', state: 'taken', price: 6.9 }),

@@ -10,7 +10,7 @@ import { seedSet } from '../helpers/seed'
 import { finishShopping } from '../../src/data/tripsRepo'
 import { resetDb } from '../helpers/db'
 import { shrunkPhoto, stubObjectUrls } from '../helpers/photo'
-import { amount, item, packOf } from '../helpers/records'
+import { amount, item, measuredPackOf, packOf } from '../helpers/records'
 
 const NOW = new Date(2026, 10, 17, 10, 0).getTime()
 
@@ -83,6 +83,26 @@ describe('backup', () => {
 
     expect(after).toEqual(before)
     expect(after.entries[0].amount).toEqual(packOf(2, 4))
+  })
+
+  it('keeps packs measured in grams, and amounts in מ״ל, through a round trip', async () => {
+    const pasta = await createItem('פסטה', NOW)
+    const oil = await createItem('שמן זית', NOW)
+
+    await toggleTaken(await addToList(pasta, NOW, measuredPackOf(2, 500, 'gram')), NOW)
+    await addToList(oil, NOW, amount(750, 'milliliter'))
+    await finishShopping({ receipts: [] }, NOW + 1)
+    const before = await allRecords()
+    const archive = await exportedArchive()
+
+    await resetDb()
+    await restoreBackup(parseBackup(archive))
+
+    const after = await allRecords()
+
+    expect(after).toEqual(before)
+    expect(after.trips[0].lines[0].amount).toEqual(measuredPackOf(2, 500, 'gram'))
+    expect(after.entries[0].amount).toEqual(amount(750, 'milliliter'))
   })
 
   it('restores a backup made while the app still had shopping mode', async () => {

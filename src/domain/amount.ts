@@ -1,8 +1,10 @@
 import {
   type Amount,
   isPackSize,
+  isPackSizeOf,
   isQuantity,
   type Item,
+  type MeasuredUnit,
   type PackAmount,
   SMALLEST_PACK_SIZE,
   type Unit,
@@ -10,7 +12,7 @@ import {
 
 const PLAIN_QUANTITY = 1
 
-const UNIT_STEPS: Record<Unit, number> = { unit: 1, pack: 1, kilogram: 0.5, gram: 100, liter: 1 }
+const UNIT_STEPS: Record<Unit, number> = { unit: 1, pack: 1, kilogram: 0.5, gram: 100, liter: 1, milliliter: 100 }
 
 const UNIT_STARTS: Record<Unit, Amount> = {
   unit: { quantity: 1, unit: 'unit' },
@@ -18,9 +20,8 @@ const UNIT_STARTS: Record<Unit, Amount> = {
   kilogram: { quantity: 1, unit: 'kilogram' },
   gram: { quantity: 100, unit: 'gram' },
   liter: { quantity: 1, unit: 'liter' },
+  milliliter: { quantity: 100, unit: 'milliliter' },
 }
-
-const PACK_SIZE_STEP = 1
 
 export const QUANTITY_FRACTION_DIGITS = 3
 
@@ -59,14 +60,31 @@ export const canStepDown = (amount: Amount) => canStep(amount, -1)
 
 export const canStepUp = (amount: Amount) => canStep(amount, 1)
 
-const steppedPackSize = ({ packSize }: PackAmount, direction: StepDirection) => packSize + direction * PACK_SIZE_STEP
+const PIECES = 'unit'
 
-export const canStepPackSize = (pack: PackAmount, direction: StepDirection) => isPackSize(steppedPackSize(pack, direction))
+export const packSizeUnit = ({ packUnit }: PackAmount): MeasuredUnit => packUnit ?? PIECES
+
+const steppedPack = (pack: PackAmount, direction: StepDirection): PackAmount => ({
+  ...pack,
+  packSize: roundQuantity(pack.packSize + direction * UNIT_STEPS[packSizeUnit(pack)]),
+})
+
+export const canStepPackSize = (pack: PackAmount, direction: StepDirection) => isPackSizeOf(steppedPack(pack, direction))
 
 export function stepPackSize(pack: PackAmount, direction: StepDirection): PackAmount {
-  const packSize = steppedPackSize(pack, direction)
+  return canStepPackSize(pack, direction) ? steppedPack(pack, direction) : pack
+}
 
-  return isPackSize(packSize) ? { ...pack, packSize } : pack
+export function withPackUnit(pack: PackAmount, unit: MeasuredUnit): PackAmount {
+  if (packSizeUnit(pack) === unit) {
+    return pack
+  }
+
+  const { quantity } = pack
+
+  return unit === PIECES
+    ? { quantity, unit: 'pack', packSize: SMALLEST_PACK_SIZE }
+    : { quantity, unit: 'pack', packSize: UNIT_STARTS[unit].quantity, packUnit: unit }
 }
 
 export const allowsFraction = (unit: Unit) => FRACTION_UNITS.has(unit)
@@ -90,7 +108,8 @@ function parseNumberText(text: string, pattern: RegExp, isAllowed: (parsed: numb
 export const parseQuantityText = (text: string, unit: Unit) =>
   parseNumberText(text, allowsFraction(unit) ? FRACTION_TEXT_PATTERN : WHOLE_TEXT_PATTERN, isQuantity)
 
-export const parsePackSizeText = (text: string) => parseNumberText(text, WHOLE_TEXT_PATTERN, isPackSize)
+export const parsePackSizeText = (text: string, unit: MeasuredUnit) =>
+  unit === PIECES ? parseNumberText(text, WHOLE_TEXT_PATTERN, isPackSize) : parseQuantityText(text, unit)
 
 export const withUnit = (amount: Amount, unit: Unit): Amount => (amount.unit === unit ? amount : UNIT_STARTS[unit])
 
