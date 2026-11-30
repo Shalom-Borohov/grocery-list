@@ -62,6 +62,30 @@ describe('editing an item', () => {
     await expect(updateItem(id, { name: ' חלב ' })).rejects.toThrow()
   })
 
+  it('lets two items share a name when their sizes differ, but not a name and a size', async () => {
+    const small = await createItem('חלב', NOW)
+
+    await updateItem(small, { size: ' 1 ליטר ' })
+    const big = await createItem('חלב', NOW)
+
+    expect(big).not.toBe(small)
+    await updateItem(big, { size: '2 ליטר' })
+    expect((await allRecords()).items.map(({ size }) => size).toSorted()).toEqual(['1 ליטר', '2 ליטר'])
+
+    await expect(updateItem(big, { size: '1 ליטר' })).rejects.toThrow()
+    await updateItem(big, { size: '  ' })
+    expect((await allRecords()).items.find(({ id }) => id === big)?.size).toBeUndefined()
+  })
+
+  it('keeps the size when the item is renamed', async () => {
+    const id = await createItem('חלב', NOW)
+
+    await updateItem(id, { size: '2 ליטר' })
+    await updateItem(id, { name: 'חלב 3%' })
+
+    expect((await allRecords()).items[0]).toMatchObject({ name: 'חלב 3%', size: '2 ליטר' })
+  })
+
   it('replaces and removes the item photo', async () => {
     const id = await createItem('לחם', NOW)
 

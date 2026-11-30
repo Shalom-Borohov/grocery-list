@@ -11,6 +11,7 @@ import { useAction } from '../../components/useAction'
 import { useMessageToast } from '../../components/useMessageToast'
 import { VerdictSwitch } from '../../components/VerdictSwitch'
 import { COMMON_COPY } from '../../copy/common'
+import { itemLabel } from '../../copy/itemLabel'
 import { updateItem } from '../../data/itemsRepo'
 import { moveToLater, removeEntry, toggleMissing, updateEntry } from '../../data/listRepo'
 import { lastPrice } from '../../domain/itemHistory'
@@ -54,8 +55,8 @@ function RowSheetContent({ row: { entry, item }, trips, places, onClose }: RowSh
   return (
     <>
       <SheetHeader
-        title={item.name}
-        titleEdit={{ label: LIST_COPY.editNameOf(item.name), onTap: () => editName({ entry, item }) }}
+        title={itemLabel(item)}
+        titleEdit={{ label: LIST_COPY.editNameOf(itemLabel(item)), onTap: () => editName({ entry, item }) }}
         end={{ text: COMMON_COPY.close, onTap: onClose }}
       />
       <IonContent>
@@ -118,7 +119,7 @@ export function RowSheet({ row, trips, places, modalProps, onClose }: RowSheetPr
   return (
     <SheetModal
       {...modalProps}
-      name={row?.item.name}
+      name={row && itemLabel(row.item)}
       isOpen={modalProps.isOpen && row !== undefined}
       breakpoints={SHEET_BREAKPOINTS}
       initialBreakpoint={SHEET_HEIGHT}

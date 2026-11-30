@@ -4,7 +4,7 @@ import { PlusIcon } from '../../components/icons'
 import { SearchField } from '../../components/SearchField'
 import { COMMON_COPY } from '../../copy/common'
 import { useRecords } from '../../data/hooks'
-import { byName, matchesSearch } from '../../domain/itemNames'
+import { byName, matchesSearch, nameWithSize } from '../../domain/itemNames'
 import { laterItems } from '../../domain/laterItems'
 import type { Records } from '../../domain/types'
 import { ITEMS_COPY } from './copy'
@@ -30,7 +30,7 @@ function ItemsBody({ records }: { records: Records }) {
           <SearchField query={query} placeholder={COMMON_COPY.search} onQueryChange={setQuery} />
           <ItemLinkList
             heading={COMMON_COPY.allItems}
-            items={records.items.filter((item) => matchesSearch(item.name, query)).toSorted(byName)}
+            items={records.items.filter((item) => matchesSearch(nameWithSize(item), query)).toSorted(byName)}
           />
         </>
       )}
@@ -41,7 +41,7 @@ function ItemsBody({ records }: { records: Records }) {
 export function ItemsPage() {
   const records = useRecords()
   const showAddMenu = useAddMenu()
-  const openAddMenu = records && (() => showAddMenu(records.entries))
+  const openAddMenu = records && (() => showAddMenu(records))
 
   return (
     <IonPage>

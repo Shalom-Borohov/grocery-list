@@ -101,6 +101,7 @@ export type PackAmount = Extract<Amount, { unit: 'pack' }>
 export const itemSchema = object({
   id: string(),
   name: nameSchema,
+  size: optionalTextSchema,
   createdAt: number(),
   note: optionalTextSchema,
   verdict: optional(picklist(VERDICTS)),

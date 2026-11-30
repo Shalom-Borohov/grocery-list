@@ -1,6 +1,6 @@
 import { fireEvent, screen, waitFor, within } from '@testing-library/react'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
-import { createItem, setItemPhoto } from '../../src/data/itemsRepo'
+import { createItem, setItemPhoto, updateItem } from '../../src/data/itemsRepo'
 import { addToList, toggleMissing, toggleTaken, updateEntry } from '../../src/data/listRepo'
 import { allRecords } from '../../src/data/recordsContext'
 import { finishShopping } from '../../src/data/tripsRepo'
@@ -289,6 +289,39 @@ describe('item page', () => {
     expect(await screen.findByText('כבר יש מצרך בשם הזה')).toBeVisible()
     expect(screen.getByLabelText('שם')).toBeVisible()
     expect(screen.getByRole('heading', { level: 1, name: 'עגבניות שרי' })).toBeVisible()
+  })
+
+  it('gives the item a size from the edit sheet and shows it after the name', async () => {
+    const itemId = await createItem('חלב', CREATED_AT)
+
+    renderAt(`/tabs/items/item/${itemId}`)
+
+    await openEditSheet()
+    fireEvent.change(screen.getByLabelText('גודל'), { target: { value: ' 2 ליטר ' } })
+    await saveEditSheet()
+
+    expect(await screen.findByRole('heading', { level: 1, name: 'חלב · 2 ליטר' })).toBeVisible()
+    expect((await allRecords()).items[0].size).toBe('2 ליטר')
+  })
+
+  it('says under the size when another item has the same name and size, until the size changes', async () => {
+    const small = await createItem('חלב', CREATED_AT)
+
+    await updateItem(small, { size: '1 ליטר' })
+    const itemId = await createItem('חלב', CREATED_AT)
+
+    renderAt(`/tabs/items/item/${itemId}`)
+
+    await openEditSheet()
+    fireEvent.change(screen.getByLabelText('גודל'), { target: { value: '1 ליטר' } })
+    fireEvent.click(screen.getByText('שמירה'))
+
+    expect(await screen.findByText('כבר יש מצרך בשם ובגודל האלה')).toBeVisible()
+    expect(screen.getByLabelText('גודל')).toHaveAccessibleDescription('כבר יש מצרך בשם ובגודל האלה')
+    expect(screen.getByLabelText('שם')).not.toHaveAccessibleDescription()
+
+    fireEvent.change(screen.getByLabelText('גודל'), { target: { value: '2 ליטר' } })
+    expect(screen.queryByText('כבר יש מצרך בשם ובגודל האלה')).toBeNull()
   })
 
   it('adds a photo from the edit sheet at once and shows it full size from the card', async () => {

@@ -31,7 +31,7 @@ async function seed() {
   const milk = await createItem('חלב', NOW)
 
   await updateItem(tomatoes, { note: 'רק מהאריזה הסגורה', verdict: 'again', place: 'ירקן' })
-  await updateItem(milk, { laterAt: NOW })
+  await updateItem(milk, { laterAt: NOW, size: '2 ליטר' })
   await setItemPhoto(tomatoes, ITEM_PHOTO)
   await toggleTaken(await addToList(tomatoes, NOW, amount(2)), NOW)
   await finishShopping({ total: 9.9, receipts: [RECEIPT] }, NOW + 1)

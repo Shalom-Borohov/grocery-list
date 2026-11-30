@@ -30,6 +30,7 @@ export function ItemLinkList({ heading, items }: ItemLinkListProps) {
             <li key={item.id}>
               <LabelRow
                 name={item.name}
+                size={item.size}
                 amount={amountForNewEntry(item)}
                 secondary={line && <SecondaryText line={line} />}
                 photoId={item.photoId}

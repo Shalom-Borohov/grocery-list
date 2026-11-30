@@ -28,4 +28,6 @@ export const ITEM_COPY = {
   deleteItem: 'מחיקת המצרך',
   deleteMessage: 'הוא יישאר בשמו בקניות שבהן נקנה.',
   name: 'שם',
+  size: 'גודל',
+  duplicateNameAndSize: 'כבר יש מצרך בשם ובגודל האלה',
 } as const

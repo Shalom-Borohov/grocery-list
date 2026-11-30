@@ -53,4 +53,23 @@ describe('item names', () => {
     expect(findItemByName(items, '  ביצים l ')?.id).toBe('eggs')
     expect(findItemByName(items, 'ביצים')).toBeUndefined()
   })
+
+  it('finds a sized item by its name with its size, and a bare name only finds the item without a size', () => {
+    const milks = [item({ id: 'big', name: 'חלב', size: '2 ליטר' }), item({ id: 'small', name: 'חלב', size: '1 ליטר' })]
+
+    expect(findItemByName(milks, ' חלב 2 ליטר ')?.id).toBe('big')
+    expect(findItemByName(milks, 'חלב')).toBeUndefined()
+    expect(findItemByName([...milks, item({ id: 'plain', name: 'חלב' })], 'חלב')?.id).toBe('plain')
+  })
+
+  it('searches the size too, and sorts items of one name by their size', () => {
+    const milks = [
+      item({ id: 'big', name: 'חלב', size: '2 ליטר' }),
+      item({ id: 'small', name: 'חלב', size: '1 ליטר' }),
+      item({ id: 'plain', name: 'חלב' }),
+    ]
+
+    expect(idsOf(pickerItems(milks, new Map(), ''))).toEqual(['plain', 'small', 'big'])
+    expect(idsOf(pickerItems(milks, new Map(), '2 ליטר'))).toEqual(['big'])
+  })
 })

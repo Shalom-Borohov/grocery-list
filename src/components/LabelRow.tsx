@@ -1,5 +1,7 @@
 import { type ReactNode, useId } from 'react'
 import { amountParts, amountText, quantityText } from '../copy/amountCopy'
+import { COMMON_COPY } from '../copy/common'
+import { itemLabel } from '../copy/itemLabel'
 import { joinParts } from '../copy/joinParts'
 import type { Amount } from '../domain/types'
 import { DECORATIVE_IMAGE, ItemThumbnail } from './ItemThumbnail'
@@ -7,6 +9,7 @@ import './LabelRow.css'
 
 type LabelRowProps = {
   name: string
+  size?: string
   secondary?: ReactNode
   amount?: Amount
   column?: ReactNode
@@ -77,7 +80,7 @@ function AmountColumnOf({ amount, isTappable }: AmountColumnOfProps) {
 }
 
 export function LabelRow(props: LabelRowProps) {
-  const { name, secondary, amount, column, photoId, isTaken, trailing, end, pressed, onTap, onColumnTap } = props
+  const { name, size, secondary, amount, column, photoId, isTaken, trailing, end, pressed, onTap, onColumnTap } = props
   const nameId = useId()
   const secondaryId = useId()
   const columnContent = column ?? (amount && <AmountColumnOf amount={amount} isTappable={onColumnTap !== undefined} />)
@@ -87,7 +90,13 @@ export function LabelRow(props: LabelRowProps) {
     <>
       <span className="label-row-text">
         <span id={nameId} className="label-row-name" dir="auto">
-          {name}
+          <span className="label-row-name-text">{name}</span>
+          {size && (
+            <>
+              {COMMON_COPY.separator}
+              <span className="label-row-size">{size}</span>
+            </>
+          )}
         </span>
         {secondary && (
           <span id={secondaryId} className="label-row-secondary">
@@ -95,7 +104,7 @@ export function LabelRow(props: LabelRowProps) {
           </span>
         )}
       </span>
-      {photoId && <ItemThumbnail photoId={photoId} alt={onTap ? DECORATIVE_IMAGE : name} className="label-row-photo" />}
+      {photoId && <ItemThumbnail photoId={photoId} alt={onTap ? DECORATIVE_IMAGE : itemLabel({ name, size })} className="label-row-photo" />}
       {trailing}
     </>
   )

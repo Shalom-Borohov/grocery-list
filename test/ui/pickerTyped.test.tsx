@@ -1,7 +1,7 @@
 import { act, fireEvent, screen, waitFor } from '@testing-library/react'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { db } from '../../src/data/db'
-import { createItem } from '../../src/data/itemsRepo'
+import { createItem, updateItem } from '../../src/data/itemsRepo'
 import { addToList, toggleTaken } from '../../src/data/listRepo'
 import { allRecords } from '../../src/data/recordsContext'
 import { resetDb } from '../helpers/db'
@@ -92,6 +92,38 @@ describe('add picker, what is typed', () => {
     expect(await listedItemNames()).toEqual(['חלב'])
     expect((await allRecords()).items).toHaveLength(1)
   })
+  it('adds a sized item when its name and size are typed, and searches by the size', async () => {
+    const big = await createItem('חלב', CREATED_AT)
+
+    await updateItem(big, { size: '2 ליטר' })
+
+    const onDismiss = vi.fn()
+
+    renderPicker(onDismiss)
+    await typeInPicker('2 ליטר')
+    expect(await screen.findByRole('button', { name: 'חלב · 2 ליטר' })).toBeVisible()
+
+    await typeInPicker('חלב 2 ליטר')
+    fireEvent.click(screen.getByRole('button', { name: 'סיום' }))
+
+    await waitFor(() => expect(onDismiss).toHaveBeenCalled())
+    expect((await allRecords()).entries.map(({ itemId }) => itemId)).toEqual([big])
+    expect((await allRecords()).items).toHaveLength(1)
+  })
+
+  it('creates an item without a size when only sized items have the typed name', async () => {
+    const big = await createItem('חלב', CREATED_AT)
+
+    await updateItem(big, { size: '2 ליטר' })
+
+    renderPicker(vi.fn())
+    await typeInPicker('חלב')
+    fireEvent.click(await screen.findByRole('button', { name: 'הוספת ״חלב״ כמצרך חדש' }))
+
+    await waitFor(async () => expect((await allRecords()).items).toHaveLength(2))
+    expect(await listedItemNames()).toEqual(['חלב'])
+  })
+
   it('leaves an item already on the list as it is and closes on סיום', async () => {
     const milkId = await createItem('חלב', CREATED_AT)
 

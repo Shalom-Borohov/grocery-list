@@ -1,3 +1,4 @@
+import { nameWithSize } from './itemNames'
 import { orderEntries } from './listOrder'
 import type { Amount, Item, ListEntry, Trip, TripLine } from './types'
 
@@ -46,7 +47,7 @@ export function finishTrip({ entries, items, tripId, finishedAt, details }: Fini
     return { trip: undefined, keptEntries: entries, removedEntryIds: [], usualAmounts: [] }
   }
 
-  const namesById = new Map(items.map(({ id, name }) => [id, name]))
+  const namesById = new Map(items.map((item) => [item.id, nameWithSize(item)]))
   const taken = orderEntries(entries.filter(({ state }) => state === 'taken'))
   const missing = orderEntries(entries.filter(({ state }) => state === 'missing'))
 

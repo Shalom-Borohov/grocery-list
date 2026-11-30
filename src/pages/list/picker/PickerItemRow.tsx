@@ -23,6 +23,7 @@ export function PickerItemRow({ item, entryByItem, takenOffByItem, onToggle }: P
     <li>
       <LabelRow
         name={item.name}
+        size={item.size}
         amount={shownEntry?.amount ?? amountForNewEntry(item)}
         secondary={line && <SecondaryText line={line} />}
         photoId={item.photoId}

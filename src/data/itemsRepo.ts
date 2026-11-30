@@ -1,11 +1,11 @@
 import { parse } from 'valibot'
-import { findItemByName } from '../domain/itemNames'
+import { findItemByName, nameWithSize } from '../domain/itemNames'
 import { type Item, itemSchema, type ShrunkPhoto } from '../domain/types'
 import { db } from './db'
 import { DuplicateNameError, existing } from './errors'
 import { deletePhotos, photoTables, storePhoto } from './photosRepo'
 
-export type ItemChanges = Partial<Pick<Item, 'name' | 'note' | 'verdict' | 'usualAmount' | 'place' | 'laterAt'>>
+export type ItemChanges = Partial<Pick<Item, 'name' | 'size' | 'note' | 'verdict' | 'usualAmount' | 'place' | 'laterAt'>>
 
 export const createItem = (name: string, now: number, place?: string) =>
   db.transaction('rw', db.items, async () => {
@@ -25,7 +25,7 @@ export const createItem = (name: string, now: number, place?: string) =>
 export const updateItem = (itemId: string, changes: ItemChanges) =>
   db.transaction('rw', db.items, async () => {
     const item = parse(itemSchema, { ...existing(await db.items.get(itemId), 'item', itemId), ...changes })
-    const sameName = findItemByName(await db.items.toArray(), item.name)
+    const sameName = findItemByName(await db.items.toArray(), nameWithSize(item))
 
     if (sameName && sameName.id !== itemId) {
       throw new DuplicateNameError(item.name)

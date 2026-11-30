@@ -3,6 +3,7 @@ import { AmountColumn } from '../../components/LabelRow'
 import { VerdictSwitch } from '../../components/VerdictSwitch'
 import { ViewablePhoto } from '../../components/ViewablePhoto'
 import { amountParts } from '../../copy/amountCopy'
+import { itemLabel } from '../../copy/itemLabel'
 import type { ItemHistory } from '../../domain/itemHistory'
 import type { Item } from '../../domain/types'
 import { AddPhotoTile } from './AddPhotoTile'
@@ -39,12 +40,12 @@ export function ItemCard({ item, history, today, onEdit }: ItemCardProps) {
         <UsualAmount item={item} />
         <div className="item-heading">
           <h1 className="item-name" dir="auto">
-            {item.name}
+            {itemLabel(item)}
           </h1>
           <p className="item-facts">{itemFacts(history, today)}</p>
         </div>
         {item.photoId ? (
-          <ViewablePhoto photoId={item.photoId} name={item.name} className="item-photo-button">
+          <ViewablePhoto photoId={item.photoId} name={itemLabel(item)} className="item-photo-button">
             <ItemThumbnail photoId={item.photoId} alt={DECORATIVE_IMAGE} className="photo-tile" />
           </ViewablePhoto>
         ) : (
