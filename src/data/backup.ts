@@ -9,6 +9,7 @@ import {
   tripSchema,
 } from '../domain/types'
 import { allTables, db } from './db'
+import { saveLastBackup } from './lastBackup'
 import { revokePhotoUrls } from './photoUrls'
 import { readRawStoredData } from './rawStoredData'
 
@@ -149,8 +150,8 @@ export function parseBackup(archive: Uint8Array): ParsedBackup {
   }
 }
 
-export const restoreBackup = (backup: ParsedBackup) =>
-  db.transaction('rw', allTables(), async () => {
+export async function restoreBackup(backup: ParsedBackup) {
+  await db.transaction('rw', allTables(), async () => {
     revokePhotoUrls(await db.photos.toCollection().primaryKeys())
     await Promise.all(allTables().map((table) => table.clear()))
     await db.items.bulkAdd(backup.items)
@@ -160,3 +161,5 @@ export const restoreBackup = (backup: ParsedBackup) =>
     await db.photos.bulkAdd(backup.photos)
     await db.thumbnails.bulkAdd(backup.thumbnails)
   })
+  saveLastBackup(backup.exportedAt)
+}

@@ -2,12 +2,14 @@ import { strToU8, zipSync } from 'fflate'
 import { beforeEach, describe, expect, it } from 'vitest'
 import { exportBackup, parseBackup, restoreBackup } from '../../src/data/backup'
 import { createItem, setItemPhoto, updateItem } from '../../src/data/itemsRepo'
+import { readLastBackup, saveLastBackup } from '../../src/data/lastBackup'
 import { addToList, toggleTaken } from '../../src/data/listRepo'
 import { storedPhotoBytes } from '../../src/data/photosRepo'
 import { cachedPhotoUrl, storedPhotoUrl } from '../../src/data/photoUrls'
 import { allRecords } from '../../src/data/recordsContext'
 import { seedSet } from '../helpers/seed'
 import { finishShopping } from '../../src/data/tripsRepo'
+import { freezeDate } from '../helpers/clock'
 import { resetDb } from '../helpers/db'
 import { shrunkPhoto, stubObjectUrls } from '../helpers/photo'
 import { amount, item, measuredPackOf, packOf } from '../helpers/records'
@@ -144,6 +146,27 @@ describe('backup', () => {
     await restoreBackup(parseBackup(archive))
 
     expect(photoIds.map((photoId) => cachedPhotoUrl(photoId, 'thumbnail'))).toEqual([undefined])
+  })
+
+  describe('as the last backup', () => {
+    const TODAY = new Date(2026, 10, 29, 10, 0).getTime()
+
+    freezeDate(TODAY)
+
+    it('counts a restored file as a backup made when that file was exported', async () => {
+      saveLastBackup(TODAY)
+      await restoreBackup(parseBackup(await exportedArchive()))
+
+      expect(readLastBackup()).toBe(NOW)
+    })
+
+    it('counts a file dated in the future as a backup made now', async () => {
+      const futureBackup = { version: 1, exportedAt: TODAY + 1_000_000, items: [], listEntries: [], trips: [], sets: [] }
+
+      await restoreBackup(parseBackup(archiveOf(futureBackup)))
+
+      expect(readLastBackup()).toBe(TODAY)
+    })
   })
 
   it('rejects a file that is not a backup, leaving the phone untouched', async () => {
