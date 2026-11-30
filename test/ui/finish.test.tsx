@@ -55,6 +55,22 @@ describe('finishing a trip', () => {
     expect(screen.getByRole('button', { name: 'שמירה' })).toBeEnabled()
   })
 
+  it('holds saving without an error while the agorot of the total are on their way', async () => {
+    await shopTakingMilkWithoutCoffee()
+    await openFinishSheet()
+    await waitFor(() => expect(shownSheetName()).toBe('סיום הקנייה'))
+
+    const total = screen.getByRole('textbox', { name: 'סכום' })
+
+    fireEvent.change(total, { target: { value: '84.' } })
+
+    expect(screen.getByRole('button', { name: 'שמירה' })).toBeDisabled()
+    expect(total).not.toBeInvalid()
+
+    fireEvent.change(total, { target: { value: '84.5' } })
+    expect(screen.getByRole('button', { name: 'שמירה' })).toBeEnabled()
+  })
+
   it('files the trip with its total, receipt and note, and the list goes back to its plain header', async () => {
     await shopTakingMilkWithoutCoffee()
     await openFinishSheet()
