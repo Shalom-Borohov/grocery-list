@@ -11,6 +11,16 @@
   margin-bottom: 14px;
 }
 
+.backup-reminder-row {
+  width: calc(100% - 2 * var(--app-gutter));
+  margin: 0 var(--app-gutter) var(--app-row-gap);
+  text-align: start;
+}
+
+.backup-reminder-row .label-row-column {
+  color: var(--app-ink-soft);
+}
+
 .home-header-text {
   flex: 1;
   min-width: 0;

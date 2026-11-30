@@ -8,10 +8,11 @@ import { SheetHeader } from '../../components/SheetHeader'
 import { SheetModal } from '../../components/SheetModal'
 import { SheetPhoto } from '../../components/SheetPhoto'
 import { useAction } from '../../components/useAction'
+import { useMessageToast } from '../../components/useMessageToast'
 import { VerdictSwitch } from '../../components/VerdictSwitch'
 import { COMMON_COPY } from '../../copy/common'
 import { updateItem } from '../../data/itemsRepo'
-import { removeEntry, toggleMissing, updateEntry } from '../../data/listRepo'
+import { moveToLater, removeEntry, toggleMissing, updateEntry } from '../../data/listRepo'
 import { lastPrice } from '../../domain/itemHistory'
 import type { Trip } from '../../domain/types'
 import { itemPath } from '../../navigation/paths'
@@ -34,11 +35,21 @@ function RowSheetContent({ row: { entry, item }, trips, places, onClose }: RowSh
   const router = useIonRouter()
   const run = useAction()
   const editName = useEditRowName()
+  const toast = useMessageToast()
 
   function goToItem() {
     onClose()
     router.push(itemPath('list', item.id))
   }
+
+  const moveRowToLater = () =>
+    run(
+      () => moveToLater(entry.id, Date.now()),
+      () => {
+        onClose()
+        void toast(LIST_COPY.movedToLater)
+      },
+    )
 
   return (
     <>
@@ -79,6 +90,11 @@ function RowSheetContent({ row: { entry, item }, trips, places, onClose }: RowSh
             <button type="button" className="quiet-button" onClick={() => run(() => toggleMissing(entry.id))}>
               {LIST_COPY.missingToggle(entry.state === 'missing')}
             </button>
+            {entry.state !== 'taken' && (
+              <button type="button" className="quiet-button" onClick={moveRowToLater}>
+                {COMMON_COPY.buyLater}
+              </button>
+            )}
             <button type="button" className="quiet-button" onClick={goToItem}>
               {COMMON_COPY.itemPage}
             </button>

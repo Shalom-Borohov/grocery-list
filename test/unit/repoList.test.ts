@@ -1,8 +1,9 @@
 import { beforeEach, describe, expect, it } from 'vitest'
 import { allRecords } from '../../src/data/recordsContext'
-import { createItem, deleteItem } from '../../src/data/itemsRepo'
+import { createItem, deleteItem, toggleLater } from '../../src/data/itemsRepo'
 import {
   addToList,
+  moveToLater,
   pointEntryAt,
   putBackEntry,
   removeEntry,
@@ -222,5 +223,38 @@ describe('pointing a row at another item', () => {
 
     expect(entries).toHaveLength(2)
     expect(entries.find((found) => found.id === entryId)?.itemId).toBe(milk)
+  })
+})
+
+describe('buying later', () => {
+  it('takes a row off the list and marks its item to buy later', async () => {
+    const pillow = await createItem('כרית', NOW)
+    const entryId = await addToList(pillow, NOW)
+
+    await moveToLater(entryId, NOW + 5)
+
+    const { items, entries } = await allRecords()
+
+    expect(entries).toEqual([])
+    expect(items).toEqual([expect.objectContaining({ id: pillow, laterAt: NOW + 5 })])
+  })
+
+  it('does nothing when the row was already moved, so a second tap is harmless', async () => {
+    const entryId = await addToList(await createItem('כרית', NOW), NOW)
+
+    await moveToLater(entryId, NOW + 5)
+    await moveToLater(entryId, NOW + 6)
+
+    expect((await allRecords()).items[0].laterAt).toBe(NOW + 5)
+  })
+
+  it('marks an item and unmarks it on the next toggle, whatever the screen last showed', async () => {
+    const pillow = await createItem('כרית', NOW)
+
+    await toggleLater(pillow, NOW + 1)
+    expect((await allRecords()).items[0].laterAt).toBe(NOW + 1)
+
+    await toggleLater(pillow, NOW + 2)
+    expect((await allRecords()).items[0].laterAt).toBeUndefined()
   })
 })

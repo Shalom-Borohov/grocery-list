@@ -5,7 +5,7 @@ import { db } from './db'
 import { DuplicateNameError, existing } from './errors'
 import { deletePhotos, photoTables, storePhoto } from './photosRepo'
 
-export type ItemChanges = Partial<Pick<Item, 'name' | 'note' | 'verdict' | 'usualAmount' | 'place'>>
+export type ItemChanges = Partial<Pick<Item, 'name' | 'note' | 'verdict' | 'usualAmount' | 'place' | 'laterAt'>>
 
 export const createItem = (name: string, now: number, place?: string) =>
   db.transaction('rw', db.items, async () => {
@@ -48,7 +48,20 @@ export async function updateItemUnlessNameTaken(itemId: string, changes: ItemCha
   }
 }
 
-export const setItemPhoto = (itemId: string, photo: ShrunkPhoto | undefined) =>
+export async function setLaterMark(itemId: string, laterAt: number | undefined) {
+  const { laterAt: _oldLaterAt, ...item } = existing(await db.items.get(itemId), 'item', itemId)
+
+  await db.items.put(parse(itemSchema, laterAt === undefined ? item : { ...item, laterAt }))
+}
+
+export const toggleLater = (itemId: string, now: number) =>
+  db.transaction('rw', db.items, async () => {
+    const isLater = existing(await db.items.get(itemId), 'item', itemId).laterAt !== undefined
+
+    await setLaterMark(itemId, isLater ? undefined : now)
+  })
+
+export const setItemPhoto =(itemId: string, photo: ShrunkPhoto | undefined) =>
   db.transaction('rw', [db.items, ...photoTables()], async () => {
     const { photoId: oldPhotoId, ...item } = existing(await db.items.get(itemId), 'item', itemId)
 

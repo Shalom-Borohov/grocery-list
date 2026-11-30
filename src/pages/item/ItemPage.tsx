@@ -34,7 +34,7 @@ function ItemDetails({ item, records, onEdit }: ItemDetailsProps) {
           <DeleteItemButton item={item} />
         </div>
       </IonContent>
-      <AddToListFooter itemId={item.id} isListed={records.entries.some((entry) => entry.itemId === item.id)} />
+      <AddToListFooter item={item} isListed={records.entries.some((entry) => entry.itemId === item.id)} />
     </>
   )
 }

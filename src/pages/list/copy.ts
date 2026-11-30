@@ -18,6 +18,7 @@ export const LIST_COPY = {
   remove: 'הסרה',
   missingToggle: (isMissing: boolean) => (isMissing ? 'היה בכל זאת' : COMMON_COPY.missing),
   removeFromList: 'הסרה מהרשימה',
+  movedToLater: 'נשמר לבהמשך',
   editName: EDIT_NAME,
   editNameOf: (name: string) => `${EDIT_NAME}: ${name}`,
   rename: 'שינוי השם',
@@ -27,4 +28,6 @@ export const LIST_COPY = {
   pricedShare: (priced: number, taken: number) => `לפי המחירים של ${priced} מתוך ${taken} מצרכים`,
   removeReceipt: (number: number) => `הסרת קבלה ${number}`,
   tripSaved: 'הקנייה נשמרה',
+  lastBackupDaysAgo: (days: number) => `הגיבוי האחרון לפני ${days} ימים`,
+  preparingBackup: 'מכין גיבוי…',
 } as const

@@ -6,6 +6,7 @@ import { filesATrip } from '../../domain/finishTrip'
 import { entryCounts } from '../../domain/listOrder'
 import { isInPlace, placesOf } from '../../domain/places'
 import type { Records } from '../../domain/types'
+import { BackupReminderRow } from './BackupReminderRow'
 import { LIST_COPY } from './copy'
 import { EntryRow } from './EntryRow'
 import { FinishSheet } from './FinishSheet'
@@ -43,6 +44,7 @@ function ListBody({ records }: { records: Records }) {
         ) : (
           <HomeHeader count={rows.length} onAdd={openPicker} />
         )}
+        {!hasSomethingToFile && <BackupReminderRow items={records.items} />}
         {places.length > 0 && <PlaceChips places={places} shown={place} onChoose={choosePlace} />}
         {rows.length === 0 ? (
           <p className="empty-note">{allRows.length === 0 ? LIST_COPY.empty : LIST_COPY.emptyPlace}</p>

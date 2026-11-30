@@ -163,9 +163,25 @@
   background: var(--app-ground);
 }
 
+.item-footer-actions {
+  display: flex;
+  gap: 8px;
+}
+
 .item-add-button {
-  width: 100%;
+  flex: 1;
   font-size: 1.0625rem;
+}
+
+.item-later-button {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-width: 148px;
+  min-height: 50px;
+  white-space: nowrap;
 }
 
 .item-listed {

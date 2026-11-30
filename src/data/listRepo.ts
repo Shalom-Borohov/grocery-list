@@ -3,7 +3,7 @@ import { amountForNewEntry } from '../domain/amount'
 import { type ListEntry, listEntrySchema } from '../domain/types'
 import { db } from './db'
 import { existing } from './errors'
-import { createItem } from './itemsRepo'
+import { createItem, setLaterMark } from './itemsRepo'
 
 const existingEntry = async (entryId: string) => existing(await db.listEntries.get(entryId), 'list entry', entryId)
 
@@ -63,6 +63,18 @@ export const updateEntry = (entryId: string, changes: EntryChanges) =>
   })
 
 export const removeEntry = (entryId: string) => db.listEntries.delete(entryId)
+
+export const moveToLater = (entryId: string, now: number) =>
+  db.transaction('rw', db.items, db.listEntries, async () => {
+    const entry = await db.listEntries.get(entryId)
+
+    if (!entry) {
+      return
+    }
+
+    await db.listEntries.delete(entryId)
+    await setLaterMark(entry.itemId, now)
+  })
 
 export const putBackEntry = (entry: ListEntry) =>
   db.transaction('rw', db.items, db.listEntries, async () => {

@@ -107,6 +107,7 @@ export const itemSchema = object({
   usualAmount: optional(amountSchema),
   photoId: optional(string()),
   place: optionalTextSchema,
+  laterAt: optional(number()),
 })
 
 export type Item = InferOutput<typeof itemSchema>

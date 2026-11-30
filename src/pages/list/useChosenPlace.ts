@@ -1,6 +1,6 @@
 import { useState } from 'react'
 
-const CHOSEN_PLACE_KEY = 'grocery-list.chosen-place'
+const CHOSEN_PLACE_KEY = 'grocery-list:chosen-place'
 
 export function useChosenPlace(places: string[]) {
   const [chosenPlace, setChosenPlace] = useState(() => localStorage.getItem(CHOSEN_PLACE_KEY))

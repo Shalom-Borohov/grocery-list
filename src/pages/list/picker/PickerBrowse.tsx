@@ -1,5 +1,6 @@
 import { COMMON_COPY } from '../../../copy/common'
 import { itemsById } from '../../../domain/itemJoin'
+import { laterItems } from '../../../domain/laterItems'
 import { pickerItems, usualInPicker } from '../../../domain/pickerOrder'
 import type { Records } from '../../../domain/types'
 import { PICKER_COPY } from './copy'
@@ -32,9 +33,12 @@ export function PickerBrowse(props: PickerBrowseProps) {
     return usualItem ? [usualItem] : []
   })
 
+  const later = laterItems(records.items, listedAtOpening)
+
   return (
     <>
       {usualItems.length > 0 && <ItemSection heading={PICKER_COPY.usual} items={usualItems} {...rowsProps} />}
+      {later.length > 0 && <ItemSection heading={COMMON_COPY.later} items={later} {...rowsProps} />}
       {records.sets.length > 0 && <SetButtons sets={records.sets} onPour={onPour} />}
       <ItemSection heading={COMMON_COPY.allItems} items={pickerItems(records.items, timesTaken, NO_QUERY)} {...rowsProps} />
     </>
