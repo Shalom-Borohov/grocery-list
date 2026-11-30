@@ -4,6 +4,7 @@ import { useParams } from 'react-router-dom'
 import { useToday } from '../../components/useToday'
 import { useRecords } from '../../data/hooks'
 import { itemHistory } from '../../domain/itemHistory'
+import { placesOf } from '../../domain/places'
 import type { Item, Records } from '../../domain/types'
 import { AddToListFooter } from './AddToListFooter'
 import { ITEM_COPY } from './copy'
@@ -51,7 +52,12 @@ export function ItemPage() {
       {records && item ? (
         <>
           <ItemDetails item={item} records={records} onEdit={startEditing} />
-          <EditItemSheet item={item} isOpen={isEditing} onClose={() => setEditing(false)} />
+          <EditItemSheet
+            item={item}
+            places={placesOf(records.items)}
+            isOpen={isEditing}
+            onClose={() => setEditing(false)}
+          />
         </>
       ) : (
         <IonContent>{records && <p className="empty-note">{ITEM_COPY.notFound}</p>}</IonContent>

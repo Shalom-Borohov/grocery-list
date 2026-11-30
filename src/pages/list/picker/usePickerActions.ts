@@ -6,7 +6,7 @@ import { addToList, putBackEntry, removeEntry } from '../../../data/listRepo'
 import { tapTakesOff } from '../../../domain/pickerOrder'
 import type { Item, ListEntry } from '../../../domain/types'
 
-export function usePickerActions(entries: ListEntry[]) {
+export function usePickerActions(entries: ListEntry[], place: string | undefined) {
   const [addedItemIds, setAddedItemIds] = useState<ReadonlySet<string>>(new Set())
   const [takenOffEntries, setTakenOffEntries] = useState<ReadonlyMap<string, ListEntry>>(new Map())
   const run = useAction()
@@ -51,7 +51,7 @@ export function usePickerActions(entries: ListEntry[]) {
   function createAndAdd(name: string, onAdded: () => void) {
     const now = Date.now()
 
-    run(async () => addItem(await createItem(name, now), now), onAdded)
+    run(async () => addItem(await createItem(name, now, place), now), onAdded)
   }
 
   function addTyped(query: string, onAdded: () => void) {

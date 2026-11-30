@@ -1,5 +1,6 @@
 import { parse } from 'valibot'
 import { finishTrip } from '../domain/finishTrip'
+import { isInPlace } from '../domain/places'
 import { type ShrunkPhoto, type Trip, type TripLine, tripSchema } from '../domain/types'
 import { db } from './db'
 import { existing } from './errors'
@@ -17,12 +18,13 @@ const existingTrip = async (tripId: string) => existing(await db.trips.get(tripI
 
 const putTrip = (trip: Trip) => db.trips.put(parse(tripSchema, trip))
 
-export const finishShopping = ({ total, note, receipts }: FinishDetails, now: number) =>
+export const finishShopping = ({ total, note, receipts }: FinishDetails, now: number, place?: string) =>
   db.transaction('rw', tripTables(), async () => {
     const [entries, items] = await Promise.all([db.listEntries.toArray(), db.items.toArray()])
+    const itemIdsElsewhere = new Set(items.filter((item) => !isInPlace(item, place)).map(({ id }) => id))
 
     const finished = finishTrip({
-      entries,
+      entries: entries.filter(({ itemId }) => !itemIdsElsewhere.has(itemId)),
       items,
       tripId: crypto.randomUUID(),
       finishedAt: now,

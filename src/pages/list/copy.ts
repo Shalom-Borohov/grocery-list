@@ -9,6 +9,8 @@ export const LIST_COPY = {
   rowPhoto: (name: string) => `${COMMON_COPY.photo}: ${name}`,
   rowTick: (name: string) => `נלקח: ${name}`,
   empty: 'הרשימה ריקה. מה שנגמר בבית מוסיפים בכפתור +.',
+  emptyPlace: 'אין כאן כלום ברשימה',
+  allPlaces: 'הכול',
   left: 'נשארו',
   leftHeading: (count: number) => `נשארו ${count}`,
   inCart: (count: number) => `${count} בעגלה`,

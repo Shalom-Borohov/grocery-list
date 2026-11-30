@@ -1,0 +1,15 @@
+.place-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.place-field .choice {
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+
+.place-new svg {
+  width: 12px;
+  height: 12px;
+}

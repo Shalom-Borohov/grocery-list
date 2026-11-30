@@ -26,6 +26,16 @@
   min-width: 0;
 }
 
+.place-chips {
+  padding: 0 var(--app-gutter);
+  margin-bottom: var(--app-stack-gap);
+}
+
+.place-chips .choice {
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+
 .list-count {
   margin: 2px 0 0;
   padding: 0 var(--app-gutter);

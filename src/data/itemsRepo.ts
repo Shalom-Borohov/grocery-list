@@ -5,9 +5,9 @@ import { db } from './db'
 import { DuplicateNameError, existing } from './errors'
 import { deletePhotos, photoTables, storePhoto } from './photosRepo'
 
-export type ItemChanges = Partial<Pick<Item, 'name' | 'note' | 'verdict' | 'usualAmount' | 'laterAt'>>
+export type ItemChanges = Partial<Pick<Item, 'name' | 'note' | 'verdict' | 'usualAmount' | 'place' | 'laterAt'>>
 
-export const createItem = (name: string, now: number) =>
+export const createItem = (name: string, now: number, place?: string) =>
   db.transaction('rw', db.items, async () => {
     const found = findItemByName(await db.items.toArray(), name)
 
@@ -15,7 +15,7 @@ export const createItem = (name: string, now: number) =>
       return found.id
     }
 
-    const item = parse(itemSchema, { id: crypto.randomUUID(), name, createdAt: now })
+    const item = parse(itemSchema, { id: crypto.randomUUID(), name, createdAt: now, place })
 
     await db.items.add(item)
 

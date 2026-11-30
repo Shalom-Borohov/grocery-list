@@ -30,7 +30,7 @@ async function seed() {
   const tomatoes = await createItem('עגבניות שרי', NOW)
   const milk = await createItem('חלב', NOW)
 
-  await updateItem(tomatoes, { note: 'רק מהאריזה הסגורה', verdict: 'again' })
+  await updateItem(tomatoes, { note: 'רק מהאריזה הסגורה', verdict: 'again', place: 'ירקן' })
   await updateItem(milk, { laterAt: NOW })
   await setItemPhoto(tomatoes, ITEM_PHOTO)
   await toggleTaken(await addToList(tomatoes, NOW, amount(2)), NOW)

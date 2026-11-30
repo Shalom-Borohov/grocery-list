@@ -1,3 +1,4 @@
+import { dayDateOf } from './dayDate'
 import type { Trip } from './types'
 
 const TRIPS_CONSIDERED = 6
@@ -37,12 +38,27 @@ function lastTakenByItem(trips: Trip[]) {
   return lastTaken
 }
 
+function shoppingDays(trips: Trip[]) {
+  const days = new Map<string, Trip>()
+
+  for (const trip of newestFirst(trips)) {
+    const day = dayDateOf(trip.finishedAt)
+    const sameDay = days.get(day)
+
+    days.set(day, sameDay ? { ...sameDay, lines: [...sameDay.lines, ...trip.lines] } : trip)
+  }
+
+  return [...days.values()]
+}
+
 export function usualItemIds(trips: Trip[]) {
-  if (trips.length < MINIMUM_TRIPS) {
+  const days = shoppingDays(trips)
+
+  if (days.length < MINIMUM_TRIPS) {
     return []
   }
 
-  const recent = newestFirst(trips).slice(0, TRIPS_CONSIDERED)
+  const recent = days.slice(0, TRIPS_CONSIDERED)
   const timesTaken = timesTakenByItem(recent)
   const lastTaken = lastTakenByItem(recent)
   const needed = recent.length * SHARE_NEEDED

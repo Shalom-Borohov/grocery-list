@@ -17,10 +17,11 @@ type FinishSheetProps = {
   isOpen: boolean
   counts: Record<EntryState, number>
   entries: ListEntry[]
+  place: string | undefined
   onClose: () => void
 }
 
-function FinishForm({ counts, entries, onClose }: Omit<FinishSheetProps, 'isOpen'>) {
+function FinishForm({ counts, entries, place, onClose }: Omit<FinishSheetProps, 'isOpen'>) {
   const [estimate] = useState(() => takenTotal(entries))
   const [total, setTotal] = useState(estimate.total)
   const [isTotalValid, setTotalValid] = useState(true)
@@ -33,7 +34,7 @@ function FinishForm({ counts, entries, onClose }: Omit<FinishSheetProps, 'isOpen
 
   function save() {
     run(
-      () => finishShopping({ total, note, receipts }, Date.now()),
+      () => finishShopping({ total, note, receipts }, Date.now(), place),
       () => {
         onClose()
         void toast(LIST_COPY.tripSaved)
