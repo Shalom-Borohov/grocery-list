@@ -4,7 +4,7 @@ const SHARE_TAP_EXPIRED_ERROR = 'NotAllowedError'
 
 const DOWNLOAD_URL_LIFETIME_MS = 60_000
 
-export type DeliveryOutcome = 'delivered' | 'needsAnotherTap'
+export type DeliveryOutcome = 'delivered' | 'cancelled' | 'needsAnotherTap'
 
 const isDomError = (error: unknown, name: string) => error instanceof DOMException && error.name === name
 
@@ -16,9 +16,11 @@ export async function shareFile(file: File): Promise<DeliveryOutcome> {
       return 'needsAnotherTap'
     }
 
-    if (!isDomError(error, SHARE_CANCELLED_ERROR)) {
-      throw error
+    if (isDomError(error, SHARE_CANCELLED_ERROR)) {
+      return 'cancelled'
     }
+
+    throw error
   }
 
   return 'delivered'

@@ -1,7 +1,7 @@
 import { COMMON_COPY } from '../../copy/common'
 import { joinParts } from '../../copy/joinParts'
 
-const BUILD_TIME = new Intl.DateTimeFormat('he-IL', { dateStyle: 'short', timeStyle: 'short' })
+const DATE_AND_TIME = new Intl.DateTimeFormat('he-IL', { dateStyle: 'short', timeStyle: 'short' })
 
 export const SETTINGS_COPY = {
   title: COMMON_COPY.settings,
@@ -10,6 +10,7 @@ export const SETTINGS_COPY = {
     'הנתונים שמורים רק בטלפון הזה. הגיבוי הוא קובץ zip אחד עם המצרכים, הרשימה, הקניות, הערכות והתמונות, אז כדאי לייצא גיבוי מדי פעם.',
   counts: (items: number, trips: number, photos: number) =>
     joinParts([COMMON_COPY.itemCount(items), COMMON_COPY.tripCount(trips), COMMON_COPY.photoCount(photos)]),
+  lastBackup: (time: number) => `גיבוי אחרון: ${DATE_AND_TIME.format(time)}`,
   restoreBackup: 'שחזור מגיבוי',
   backupFile: 'קובץ גיבוי',
   restoreWarning: 'השחזור יחליף את כל מה שבטלפון בתוכן הגיבוי. אי אפשר לבטל את זה.',
@@ -17,7 +18,7 @@ export const SETTINGS_COPY = {
   backupRestored: 'הגיבוי שוחזר',
   invalidBackup: 'הקובץ אינו גיבוי תקין',
   version: (version: string, builtAt: string) =>
-    joinParts([`גרסה ${version}`, `עודכנה ${BUILD_TIME.format(new Date(builtAt))}`]),
+    joinParts([`גרסה ${version}`, `עודכנה ${DATE_AND_TIME.format(new Date(builtAt))}`]),
   feedback: 'משוב',
   reportBugOrIdea: 'דיווח על באג / הצעה',
   report: 'דיווח',

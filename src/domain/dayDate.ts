@@ -23,3 +23,8 @@ export function dayDateToLocal(dayDate: string) {
 
   return new Date(year, month - MONTH_OFFSET, day)
 }
+
+const DAY_MS = 24 * 60 * 60 * 1000
+
+export const daysBetween = (from: string, to: string) =>
+  Math.round((dayDateToLocal(to).getTime() - dayDateToLocal(from).getTime()) / DAY_MS)

@@ -5,6 +5,7 @@ import { useRecords } from '../../data/hooks'
 import { filesATrip } from '../../domain/finishTrip'
 import { entryCounts } from '../../domain/listOrder'
 import type { Records } from '../../domain/types'
+import { BackupReminderRow } from './BackupReminderRow'
 import { LIST_COPY } from './copy'
 import { EntryRow } from './EntryRow'
 import { FinishSheet } from './FinishSheet'
@@ -37,6 +38,7 @@ function ListBody({ records }: { records: Records }) {
         ) : (
           <HomeHeader count={rows.length} onAdd={openPicker} />
         )}
+        {!hasSomethingToFile && <BackupReminderRow items={records.items} />}
         {isEmpty ? (
           <p className="empty-note">{LIST_COPY.empty}</p>
         ) : (
