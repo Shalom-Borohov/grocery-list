@@ -5,7 +5,7 @@ import { addToList } from '../../src/data/listRepo'
 import { allRecords } from '../../src/data/recordsContext'
 import type { Amount } from '../../src/domain/types'
 import { resetDb } from '../helpers/db'
-import { amount, packOf } from '../helpers/records'
+import { amount, measuredPackOf, packOf } from '../helpers/records'
 import { renderAt } from '../helpers/renderAt'
 
 const NOW = 1_700_000_000_000
@@ -166,5 +166,34 @@ describe('typing an amount', () => {
 
     expect(field).toHaveAccessibleDescription('מספר שלם מ־2 עד 99')
     expect((await entryOf(soap)).amount).toEqual(packOf(1, 24))
+  })
+
+  it('types what is in a pack in its own unit, whole grams or liters with a point', async () => {
+    const pasta = await openRowSheet('פסטה', measuredPackOf(1, 100, 'gram'))
+    const field = await fieldIn('כמה באריזה')
+
+    expect(field).toHaveAttribute('inputmode', 'numeric')
+    fireEvent.change(field, { target: { value: '500' } })
+    await waitFor(async () => expect((await entryOf(pasta)).amount).toEqual(measuredPackOf(1, 500, 'gram')))
+
+    fireEvent.change(field, { target: { value: '0.5' } })
+    fireEvent.blur(field)
+
+    expect(field).toHaveAccessibleDescription('מספר שלם מ־1 עד 10,000')
+    expect((await entryOf(pasta)).amount).toEqual(measuredPackOf(1, 500, 'gram'))
+
+    fireEvent.click(within(screen.getByRole('group', { name: 'יחידה באריזה' })).getByRole('button', { name: 'ליטר באריזה' }))
+
+    const literField = await waitFor(async () => {
+      const current = await fieldIn('כמה באריזה')
+
+      expect(current).toHaveAttribute('inputmode', 'decimal')
+
+      return current
+    })
+
+    fireEvent.change(literField, { target: { value: '1,5' } })
+
+    await waitFor(async () => expect((await entryOf(pasta)).amount).toEqual(measuredPackOf(1, 1.5, 'liter')))
   })
 })

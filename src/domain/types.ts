@@ -28,11 +28,15 @@ const SMALLEST_QUANTITY = 0.001
 
 export const LARGEST_QUANTITY = 10_000
 
-const MEASURED_UNITS = ['unit', 'kilogram', 'gram', 'liter'] as const
+export const PACK_MEASURES = ['kilogram', 'gram', 'liter', 'milliliter'] as const
+
+export type PackMeasure = (typeof PACK_MEASURES)[number]
+
+export const MEASURED_UNITS = ['unit', ...PACK_MEASURES] as const
 
 export type MeasuredUnit = (typeof MEASURED_UNITS)[number]
 
-export const UNITS = ['unit', 'pack', 'kilogram', 'gram', 'liter'] as const
+export const UNITS = ['unit', 'pack', 'kilogram', 'gram', 'liter', 'milliliter'] as const
 
 export type Unit = (typeof UNITS)[number]
 
@@ -72,10 +76,23 @@ const packSizeSchema = pipe(number(), integer(), minValue(SMALLEST_PACK_SIZE), m
 
 export const isPackSize = (packSize: number) => is(packSizeSchema, packSize)
 
-export const amountSchema = variant('unit', [
-  object({ quantity: quantitySchema, unit: picklist(MEASURED_UNITS) }),
-  object({ quantity: pipe(quantitySchema, integer()), unit: literal('pack'), packSize: packSizeSchema }),
-])
+type PackSizeFields = { packSize: number; packUnit?: PackMeasure }
+
+export const isPackSizeOf = ({ packSize, packUnit }: PackSizeFields) =>
+  packUnit ? isQuantity(packSize) : isPackSize(packSize)
+
+export const amountSchema = pipe(
+  variant('unit', [
+    object({ quantity: quantitySchema, unit: picklist(MEASURED_UNITS) }),
+    object({
+      quantity: pipe(quantitySchema, integer()),
+      unit: literal('pack'),
+      packSize: number(),
+      packUnit: optional(picklist(PACK_MEASURES)),
+    }),
+  ]),
+  check((amount) => amount.unit !== 'pack' || isPackSizeOf(amount)),
+)
 
 export type Amount = InferOutput<typeof amountSchema>
 

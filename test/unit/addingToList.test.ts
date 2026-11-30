@@ -6,10 +6,11 @@ import {
   isPlainAmount,
   stepAmount,
   stepPackSize,
+  withPackUnit,
   withUnit,
 } from '../../src/domain/amount'
 import { entriesToPour } from '../../src/domain/pourSet'
-import { amount, entry, item, packOf, savedSet } from '../helpers/records'
+import { amount, entry, item, measuredPackOf, packOf, savedSet } from '../helpers/records'
 
 describe('the amount an item is added with', () => {
   it('is the amount taken last time, or one unit for an item never bought', () => {
@@ -30,6 +31,12 @@ describe('stepping an amount', () => {
     expect(stepAmount(amount(1, 'kilogram'), 1)).toEqual(amount(1.5, 'kilogram'))
     expect(stepAmount(amount(500, 'gram'), -1)).toEqual(amount(400, 'gram'))
     expect(stepAmount(amount(1, 'liter'), 1)).toEqual(amount(2, 'liter'))
+  })
+
+  it('steps milliliters by a hundred and starts them at a hundred', () => {
+    expect(stepAmount(amount(500, 'milliliter'), 1)).toEqual(amount(600, 'milliliter'))
+    expect(stepAmount(amount(150, 'milliliter'), -1)).toEqual(amount(50, 'milliliter'))
+    expect(withUnit(amount(2, 'liter'), 'milliliter')).toEqual(amount(100, 'milliliter'))
   })
 
   it('never steps below one step', () => {
@@ -73,6 +80,34 @@ describe('a pack', () => {
     expect(canStepPackSize(packOf(1, 3), -1)).toBe(true)
     expect(canStepPackSize(packOf(1, 99), 1)).toBe(false)
     expect(canStepPackSize(packOf(1, 98), 1)).toBe(true)
+  })
+})
+
+describe('a pack measured by weight or volume', () => {
+  it('starts each unit inside the pack at its usual first amount and keeps the number of packs', () => {
+    expect(withPackUnit(packOf(2, 6), 'gram')).toEqual(measuredPackOf(2, 100, 'gram'))
+    expect(withPackUnit(packOf(2, 6), 'kilogram')).toEqual(measuredPackOf(2, 1, 'kilogram'))
+    expect(withPackUnit(packOf(2, 6), 'milliliter')).toEqual(measuredPackOf(2, 100, 'milliliter'))
+    expect(withPackUnit(measuredPackOf(2, 500, 'gram'), 'unit')).toEqual(packOf(2, 2))
+    expect(withPackUnit(measuredPackOf(2, 500, 'gram'), 'gram')).toEqual(measuredPackOf(2, 500, 'gram'))
+  })
+
+  it('steps what is in the pack by its own unit', () => {
+    expect(stepPackSize(measuredPackOf(2, 500, 'gram'), 1)).toEqual(measuredPackOf(2, 600, 'gram'))
+    expect(stepPackSize(measuredPackOf(1, 1, 'kilogram'), -1)).toEqual(measuredPackOf(1, 0.5, 'kilogram'))
+    expect(stepPackSize(measuredPackOf(1, 1.5, 'liter'), 1)).toEqual(measuredPackOf(1, 2.5, 'liter'))
+  })
+
+  it('holds more than nothing and at most ten thousand', () => {
+    expect(canStepPackSize(measuredPackOf(1, 100, 'gram'), -1)).toBe(false)
+    expect(canStepPackSize(measuredPackOf(1, 150, 'milliliter'), -1)).toBe(true)
+    expect(canStepPackSize(measuredPackOf(1, 9_950, 'gram'), 1)).toBe(false)
+    expect(stepPackSize(measuredPackOf(1, 100, 'gram'), -1)).toEqual(measuredPackOf(1, 100, 'gram'))
+  })
+
+  it('goes back to a plain unit without its size or its unit', () => {
+    expect(withUnit(measuredPackOf(2, 500, 'gram'), 'unit')).toEqual(amount(1))
+    expect(withUnit(measuredPackOf(2, 500, 'gram'), 'pack')).toEqual(measuredPackOf(2, 500, 'gram'))
   })
 })
 

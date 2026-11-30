@@ -1,19 +1,10 @@
-import { AMOUNT_COPY, UNIT_LABELS, quantityInputText } from '../copy/amountCopy'
+import { UNIT_LABELS, quantityErrorText, quantityInputText } from '../copy/amountCopy'
 import { COMMON_COPY } from '../copy/common'
-import {
-  allowsFraction,
-  canStepDown,
-  canStepPackSize,
-  canStepUp,
-  parsePackSizeText,
-  parseQuantityText,
-  stepAmount,
-  stepPackSize,
-  withUnit,
-} from '../domain/amount'
-import { type Amount, type PackAmount, UNITS } from '../domain/types'
+import { allowsFraction, canStepDown, canStepUp, parseQuantityText, stepAmount, withUnit } from '../domain/amount'
+import { type Amount, UNITS } from '../domain/types'
 import './AmountField.css'
 import { ChoiceGroup } from './ChoiceGroup'
+import { PackSizeField } from './PackSizeField'
 import { Stepper } from './Stepper'
 
 type AmountFieldProps = {
@@ -23,8 +14,6 @@ type AmountFieldProps = {
 }
 
 export function AmountField({ label, amount, onChange }: AmountFieldProps) {
-  const isFraction = allowsFraction(amount.unit)
-
   return (
     <fieldset className="amount-field">
       <legend className="amount-field-label">{label}</legend>
@@ -32,8 +21,8 @@ export function AmountField({ label, amount, onChange }: AmountFieldProps) {
         key={amount.unit}
         label={label}
         valueText={quantityInputText(amount.quantity)}
-        inputMode={isFraction ? 'decimal' : 'numeric'}
-        errorText={isFraction ? AMOUNT_COPY.fractionQuantityError : AMOUNT_COPY.wholeQuantityError}
+        inputMode={allowsFraction(amount.unit) ? 'decimal' : 'numeric'}
+        errorText={quantityErrorText(amount.unit)}
         lessLabel={COMMON_COPY.less}
         moreLabel={COMMON_COPY.more}
         canStepDown={canStepDown(amount)}
@@ -51,32 +40,6 @@ export function AmountField({ label, amount, onChange }: AmountFieldProps) {
         onChoose={(unit) => onChange(withUnit(amount, unit))}
       />
       {amount.unit === 'pack' && <PackSizeField pack={amount} onChange={onChange} />}
-    </fieldset>
-  )
-}
-
-type PackSizeFieldProps = {
-  pack: PackAmount
-  onChange: (amount: Amount) => void
-}
-
-function PackSizeField({ pack, onChange }: PackSizeFieldProps) {
-  return (
-    <fieldset className="amount-field">
-      <legend className="amount-field-label">{AMOUNT_COPY.packSize}</legend>
-      <Stepper
-        label={AMOUNT_COPY.packSize}
-        valueText={quantityInputText(pack.packSize)}
-        inputMode="numeric"
-        errorText={AMOUNT_COPY.packSizeError}
-        lessLabel={AMOUNT_COPY.fewerInPack}
-        moreLabel={AMOUNT_COPY.moreInPack}
-        canStepDown={canStepPackSize(pack, -1)}
-        canStepUp={canStepPackSize(pack, 1)}
-        parse={parsePackSizeText}
-        onStep={(direction) => onChange(stepPackSize(pack, direction))}
-        onType={(packSize) => onChange({ ...pack, packSize })}
-      />
     </fieldset>
   )
 }
