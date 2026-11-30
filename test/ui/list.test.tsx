@@ -47,6 +47,23 @@ describe('the list', () => {
     expect(screen.getByText('2 מצרכים')).toBeVisible()
   })
 
+  it('shows an item size after its name, so two items of one name are told apart', async () => {
+    const small = await createItem('חלב', NOW)
+
+    await updateItem(small, { size: '1 ליטר' })
+    const big = await createItem('חלב', NOW)
+
+    await updateItem(big, { size: '2 ליטר' })
+    await addToList(small, NOW)
+    await addToList(big, NOW + 1)
+
+    renderAt('/tabs/list')
+
+    expect(await screen.findByRole('button', { name: 'חלב · 1 ליטר' })).toBeVisible()
+    expect(screen.getByRole('button', { name: 'חלב · 2 ליטר' })).toBeVisible()
+    expect(screen.getByRole('button', { name: 'נלקח: חלב · 2 ליטר' })).toBeVisible()
+  })
+
   it('shows a pack as the number of packs, with how many are in each under it', async () => {
     await addToList(await createItem('סבון מוצק', NOW), NOW, packOf(1, 4))
     await addToList(await createItem('טישו', NOW), NOW + 1, packOf(3, 10))

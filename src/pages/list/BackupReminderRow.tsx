@@ -47,7 +47,7 @@ export function BackupReminderRow({ items }: { items: Item[] }) {
       <span className="label-row-body">
         <span className="label-row-text">
           <span id={nameId} className="label-row-name">
-            {reminderText(reminder)}
+            <span className="label-row-name-text">{reminderText(reminder)}</span>
           </span>
           <span id={secondaryId} className="label-row-secondary" aria-live="polite">
             {actionText(isPreparingShown, fileAwaitingTap)}

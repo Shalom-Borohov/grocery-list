@@ -131,6 +131,24 @@ describe('a trip', () => {
   })
 
   describe('a line', () => {
+    it('shows an item size after its name, and the stored name of a deleted item', async () => {
+      await db.items.add(item({ id: 'big', name: 'חלב', size: '2 ליטר' }))
+      await db.trips.add(
+        trip({
+          id: TRIP_ID,
+          startedAt: STARTED,
+          finishedAt: FINISHED,
+          lines: [line({ itemId: 'big', name: 'חלב 2 ליטר' }), line({ itemId: 'gone', name: 'חלב 1 ליטר' })],
+        }),
+      )
+
+      renderAt(`/tabs/trips/${TRIP_ID}`)
+      fireEvent.click(await screen.findByRole('button', { name: 'חלב · 2 ליטר' }))
+
+      await waitFor(() => expect(shownSheetName()).toBe('חלב · 2 ליטר'))
+      expect(screen.getByRole('button', { name: 'חלב 1 ליטר' })).toBeInTheDocument()
+    })
+
     it('records the price paid on a taken line', async () => {
       await seedTrip()
 

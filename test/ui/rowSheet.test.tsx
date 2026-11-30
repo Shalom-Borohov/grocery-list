@@ -1,6 +1,6 @@
 import { fireEvent, screen, waitFor } from '@testing-library/react'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
-import { createItem, setItemPhoto } from '../../src/data/itemsRepo'
+import { createItem, setItemPhoto, updateItem } from '../../src/data/itemsRepo'
 import { addToList, toggleTaken } from '../../src/data/listRepo'
 import { allRecords } from '../../src/data/recordsContext'
 import { resetDb } from '../helpers/db'
@@ -96,6 +96,21 @@ describe('the row sheet at home', () => {
 
     expect(items.map((found) => found.name).sort()).toEqual(['חלב', 'חלב 3%'])
     expect(entries[0].itemId).not.toBe(milk)
+  })
+
+  it('keeps a sized row on its item when "מצרך חדש" gets the row’s own name back', async () => {
+    const big = await createItem('חלב', NOW)
+
+    await updateItem(big, { size: '2 ליטר' })
+    await addToList(big, NOW)
+    await openRowSheet('חלב · 2 ליטר')
+
+    await editName('חלב · 2 ליטר', 'חלב', 'מצרך חדש')
+
+    const { items, entries } = await allRecords()
+
+    expect(items).toHaveLength(1)
+    expect(entries[0].itemId).toBe(big)
   })
 
   it('says the item is already on the list when "מצרך חדש" names a listed item', async () => {

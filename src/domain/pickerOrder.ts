@@ -1,4 +1,4 @@
-import { byName, matchesSearch } from './itemNames'
+import { byName, matchesSearch, nameWithSize } from './itemNames'
 import type { Item, ListEntry } from './types'
 
 const NEVER_TAKEN = 0
@@ -7,7 +7,7 @@ export function pickerItems(items: Item[], timesTaken: Map<string, number>, quer
   const countOf = (itemId: string) => timesTaken.get(itemId) ?? NEVER_TAKEN
 
   return items
-    .filter(({ name }) => matchesSearch(name, query))
+    .filter((item) => matchesSearch(nameWithSize(item), query))
     .toSorted((first, second) => countOf(second.id) - countOf(first.id) || byName(first, second))
 }
 

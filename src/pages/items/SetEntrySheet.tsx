@@ -3,6 +3,7 @@ import { AmountField } from '../../components/AmountField'
 import { SheetHeader } from '../../components/SheetHeader'
 import { SheetModal } from '../../components/SheetModal'
 import { COMMON_COPY } from '../../copy/common'
+import { itemLabel } from '../../copy/itemLabel'
 import { type SetItem, withAmount, withoutItem } from '../../domain/setEntries'
 import type { SetEntry } from '../../domain/types'
 import { ITEMS_COPY } from './copy'
@@ -21,10 +22,10 @@ export function SetEntrySheet({ row, entries, onChange, onClose }: SetEntrySheet
   }
 
   return (
-    <SheetModal name={row?.item.name} isOpen={row !== undefined} onDidDismiss={onClose}>
+    <SheetModal name={row && itemLabel(row.item)} isOpen={row !== undefined} onDidDismiss={onClose}>
       {row && (
         <>
-          <SheetHeader title={row.item.name} end={{ text: COMMON_COPY.close, onTap: onClose }} />
+          <SheetHeader title={itemLabel(row.item)} end={{ text: COMMON_COPY.close, onTap: onClose }} />
           <IonContent>
             <div className="sheet-body">
               <AmountField

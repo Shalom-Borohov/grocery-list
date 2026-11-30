@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it } from 'vitest'
 import { allRecords } from '../../src/data/recordsContext'
-import { createItem, deleteItem, toggleLater } from '../../src/data/itemsRepo'
+import { createItem, deleteItem, toggleLater, updateItem } from '../../src/data/itemsRepo'
 import {
   addToList,
   moveToLater,
@@ -200,6 +200,21 @@ describe('pointing a row at another item', () => {
 
     expect(items).toHaveLength(2)
     expect(entries[0].itemId).toBe(oatMilk)
+  })
+
+  it('makes a new item without a size when only sized items have the typed name', async () => {
+    const big = await createItem('חלב', NOW)
+
+    await updateItem(big, { size: '2 ליטר' })
+    const entryId = await addToList(big, NOW)
+
+    expect(await pointEntryAt(entryId, 'חלב', NOW + 1)).toBe('pointed')
+
+    const { items, entries } = await allRecords()
+    const plain = items.find((found) => found.size === undefined)
+
+    expect(items).toHaveLength(2)
+    expect(entries[0].itemId).toBe(plain?.id)
   })
 
   it('changes nothing when the typed name is the row’s own item', async () => {

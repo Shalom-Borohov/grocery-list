@@ -30,7 +30,7 @@ export function SetView({ savedSet, items }: SetViewProps) {
       <ul className="label-list set-rows" aria-labelledby={headingId}>
         {rows.map(({ item, setEntry }) => (
           <li key={item.id}>
-            <LabelRow name={item.name} amount={setEntry.amount} onTap={() => setOpenItemId(item.id)} />
+            <LabelRow name={item.name} size={item.size} amount={setEntry.amount} onTap={() => setOpenItemId(item.id)} />
           </li>
         ))}
       </ul>

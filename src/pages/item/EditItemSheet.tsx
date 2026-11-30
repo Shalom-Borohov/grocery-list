@@ -24,21 +24,28 @@ type EditItemSheetProps = {
 
 function EditItemForm({ item, places, onClose }: Omit<EditItemSheetProps, 'isOpen'>) {
   const [name, setName] = useState(item.name)
+  const [size, setSize] = useState(item.size)
   const [note, setNote] = useState(item.note)
   const [place, setPlace] = useState(item.place)
   const [usualAmount, setUsualAmount] = useState(item.usualAmount ?? DEFAULT_AMOUNT)
   const [isNameTaken, setNameTaken] = useState(false)
   const run = useAction()
+  const isSized = size !== undefined && size.trim() !== ''
 
   function save() {
     run(
-      () => updateItemUnlessNameTaken(item.id, { name: isName(name) ? name : item.name, note, place, usualAmount }),
+      () => updateItemUnlessNameTaken(item.id, { name: isName(name) ? name : item.name, size, note, place, usualAmount }),
       (outcome) => (outcome === 'saved' ? onClose() : setNameTaken(true)),
     )
   }
 
   function changeName(typed: string) {
     setName(typed)
+    setNameTaken(false)
+  }
+
+  function changeSize(typed: string) {
+    setSize(typed)
     setNameTaken(false)
   }
 
@@ -55,8 +62,14 @@ function EditItemForm({ item, places, onClose }: Omit<EditItemSheetProps, 'isOpe
           <TextField
             label={ITEM_COPY.name}
             defaultValue={item.name}
-            error={isNameTaken ? COMMON_COPY.duplicateName : undefined}
+            error={isNameTaken && !isSized ? COMMON_COPY.duplicateName : undefined}
             onTextChange={changeName}
+          />
+          <TextField
+            label={ITEM_COPY.size}
+            defaultValue={item.size}
+            error={isNameTaken && isSized ? ITEM_COPY.duplicateNameAndSize : undefined}
+            onTextChange={changeSize}
           />
           <AmountField label={ITEM_COPY.usualAmount} amount={usualAmount} onChange={setUsualAmount} />
           <NoteField label={COMMON_COPY.note} defaultValue={item.note} onChange={(event) => setNote(event.target.value)} />

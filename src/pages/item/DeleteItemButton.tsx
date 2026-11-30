@@ -1,6 +1,7 @@
 import { useIonRouter } from '@ionic/react'
 import { useConfirmDelete } from '../../components/useConfirmDelete'
 import { COMMON_COPY } from '../../copy/common'
+import { itemLabel } from '../../copy/itemLabel'
 import { deleteItem } from '../../data/itemsRepo'
 import type { Item } from '../../domain/types'
 import { ITEM_COPY } from './copy'
@@ -13,7 +14,7 @@ export function DeleteItemButton({ item }: { item: Item }) {
 
   const askToDelete = () =>
     confirmDelete({
-      header: COMMON_COPY.deleteQuestion(item.name),
+      header: COMMON_COPY.deleteQuestion(itemLabel(item)),
       message: ITEM_COPY.deleteMessage,
       remove: () => deleteItem(item.id),
       onDeleted: () => router.push(stack.root, 'back', 'replace'),

@@ -67,11 +67,28 @@
 }
 
 .label-row-name {
+  display: flex;
+  min-width: 0;
   overflow: hidden;
   font-size: 1.0625rem;
   font-weight: 500;
+  white-space: pre;
+}
+
+.label-row-name-text,
+.label-row-size {
+  overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+}
+
+.label-row-name-text {
+  min-width: 0;
+}
+
+.label-row-size {
+  flex: none;
+  max-width: 50%;
 }
 
 .label-row-secondary {

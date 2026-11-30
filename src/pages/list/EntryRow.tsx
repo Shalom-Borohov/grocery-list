@@ -5,6 +5,7 @@ import { SecondaryText } from '../../components/SecondaryText'
 import { useAction } from '../../components/useAction'
 import { removeEntry, toggleMissing, toggleTaken } from '../../data/listRepo'
 import { COMMON_COPY } from '../../copy/common'
+import { itemLabel } from '../../copy/itemLabel'
 import { type SecondaryLine, secondaryLine } from '../../domain/secondaryLine'
 import type { ListEntry } from '../../domain/types'
 import { LIST_COPY } from './copy'
@@ -69,10 +70,10 @@ export function EntryRow({ row: { entry, item }, onOpenSheet }: EntryRowProps) {
     <>
       <EntryTickButton
         isTaken={isTaken}
-        label={LIST_COPY.rowTick(item.name)}
+        label={LIST_COPY.rowTick(itemLabel(item))}
         onTap={() => run(() => toggleTaken(entry.id, Date.now()))}
       />
-      <EntryPhotoButton photoId={item.photoId} label={LIST_COPY.rowPhoto(item.name)} onTap={onOpenSheet} />
+      <EntryPhotoButton photoId={item.photoId} label={LIST_COPY.rowPhoto(itemLabel(item))} onTap={onOpenSheet} />
     </>
   )
 
@@ -81,11 +82,12 @@ export function EntryRow({ row: { entry, item }, onOpenSheet }: EntryRowProps) {
       <IonItem lines="none" className="entry-item">
         <LabelRow
           name={item.name}
+          size={item.size}
           amount={entry.amount}
           secondary={hasSecondary && <EntrySecondary price={price} line={line} />}
           isTaken={isTaken}
           end={end}
-          columnLabel={LIST_COPY.rowDetails(item.name)}
+          columnLabel={LIST_COPY.rowDetails(itemLabel(item))}
           onColumnTap={onOpenSheet}
           onTap={onOpenSheet}
         />

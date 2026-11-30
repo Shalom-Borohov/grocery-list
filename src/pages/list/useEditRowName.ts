@@ -3,6 +3,7 @@ import { useNamePrompt } from '../../components/useNamePrompt'
 import { COMMON_COPY } from '../../copy/common'
 import { updateItemUnlessNameTaken } from '../../data/itemsRepo'
 import { pointEntryAt } from '../../data/listRepo'
+import { normalizeText } from '../../domain/text'
 import { LIST_COPY } from './copy'
 import type { ListRow } from './listRows'
 
@@ -16,19 +17,23 @@ export function useEditRowName() {
     }
   }
 
-  async function pointAt(entryId: string, name: string) {
-    if ((await pointEntryAt(entryId, name, Date.now())) === 'alreadyListed') {
+  async function pointAt({ entry, item }: ListRow, name: string) {
+    if (normalizeText(name) === normalizeText(item.name)) {
+      return
+    }
+
+    if ((await pointEntryAt(entry.id, name, Date.now())) === 'alreadyListed') {
       await toast(COMMON_COPY.alreadyListed)
     }
   }
 
-  return ({ entry, item }: ListRow) =>
+  return (row: ListRow) =>
     askName({
       header: LIST_COPY.editName,
       placeholder: COMMON_COPY.itemName,
       confirmText: LIST_COPY.rename,
-      currentName: item.name,
-      save: (name) => rename(item.id, name),
-      alternative: { text: COMMON_COPY.newItem, save: (name) => pointAt(entry.id, name) },
+      currentName: row.item.name,
+      save: (name) => rename(row.item.id, name),
+      alternative: { text: COMMON_COPY.newItem, save: (name) => pointAt(row, name) },
     })
 }

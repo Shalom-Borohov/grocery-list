@@ -42,6 +42,18 @@ describe('finishing a trip', () => {
     })
   })
 
+  it('files a sized item under its name with its size, so a deleted item still shows which one it was', () => {
+    const { trip } = finishTrip({
+      entries: [entry({ id: 'one', itemId: 'big', state: 'taken', takenAt: FIRST_TICK_AT })],
+      items: [item({ id: 'big', name: 'חלב', size: '2 ליטר' })],
+      tripId: 'trip',
+      finishedAt: FINISHED_AT,
+      details: {},
+    })
+
+    expect(trip?.lines.map(({ name }) => name)).toEqual(['חלב 2 ליטר'])
+  })
+
   it('files lines in the order the items were taken, then the ones the shop did not have, whatever order the list is stored in', () => {
     const { trip } = finish([
       entry({ id: 'zz', itemId: 'tahini', state: 'missing', addedAt: 1 }),

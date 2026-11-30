@@ -6,7 +6,7 @@ import { SheetHeader } from '../../components/SheetHeader'
 import { SheetModal } from '../../components/SheetModal'
 import { TickRing } from '../../components/TickRing'
 import { COMMON_COPY } from '../../copy/common'
-import { byName, matchesSearch } from '../../domain/itemNames'
+import { byName, matchesSearch, nameWithSize } from '../../domain/itemNames'
 import { isInSet, withItemToggled } from '../../domain/setEntries'
 import type { Item, SetEntry } from '../../domain/types'
 import { ITEMS_COPY } from './copy'
@@ -37,7 +37,7 @@ export function SetItemsSheet({ isOpen, items, entries, onChange, onClose }: Set
           <SearchField query={query} placeholder={COMMON_COPY.search} onQueryChange={setQuery} />
           <ul className="label-list" aria-label={ITEMS_COPY.itemsForSet}>
             {items
-              .filter((item) => matchesSearch(item.name, query))
+              .filter((item) => matchesSearch(nameWithSize(item), query))
               .toSorted(byName)
               .map((item) => {
                 const isTicked = isInSet(entries, item.id)
@@ -46,6 +46,7 @@ export function SetItemsSheet({ isOpen, items, entries, onChange, onClose }: Set
                   <li key={item.id}>
                     <LabelRow
                       name={item.name}
+                      size={item.size}
                       photoId={item.photoId}
                       pressed={isTicked}
                       trailing={<TickRing isTicked={isTicked} />}

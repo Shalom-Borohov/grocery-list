@@ -2,7 +2,7 @@ import { LabelRow } from '../../components/LabelRow'
 import { SecondaryText } from '../../components/SecondaryText'
 import { COMMON_COPY } from '../../copy/common'
 import { type SecondaryLine, secondaryLine } from '../../domain/secondaryLine'
-import { type IndexedLine, lineName } from './indexedLines'
+import type { IndexedLine } from './indexedLines'
 
 type TripLinesProps = {
   lines: IndexedLine[]
@@ -20,7 +20,8 @@ function TripLineRow({ indexed, onOpen }: { indexed: IndexedLine; onOpen: () => 
 
   return (
     <LabelRow
-      name={lineName(indexed)}
+      name={item?.name ?? tripLine.name}
+      size={item?.size}
       amount={tripLine.amount}
       secondary={secondary && <SecondaryText line={secondary} />}
       photoId={item?.photoId}

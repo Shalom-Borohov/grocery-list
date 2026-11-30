@@ -13,6 +13,7 @@ import {
   alertShown,
   answerAlert,
   clickActionSheetButton,
+  toastMessages,
 } from '../helpers/overlays'
 import { PHOTO_URL, shrunkPhoto, stubObjectUrls } from '../helpers/photo'
 import { currentPath, renderAt } from '../helpers/renderAt'
@@ -149,6 +150,18 @@ describe('items tab', () => {
 
     expect(items.map(({ name }) => name)).toEqual(['חומוס'])
     expect(currentPath()).toBe(`/tabs/items/item/${items[0].id}`)
+  })
+
+  it('opens the item that already has the name typed after +, and says so', async () => {
+    const milk = await seedItem('חלב')
+
+    renderAt('/tabs/items')
+    await chooseFromAdd('מצרך חדש')
+    await nameIt('חלב')
+
+    await waitFor(() => expect(currentPath()).toBe(`/tabs/items/item/${milk}`))
+    await waitFor(() => expect(toastMessages()).toContain('כבר יש מצרך בשם הזה'))
+    expect((await allRecords()).items).toHaveLength(1)
   })
 
   it('creates an empty set and opens its page', async () => {
