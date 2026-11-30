@@ -47,6 +47,8 @@ export const COMMON_COPY = {
   removePhotoMessage: 'התמונה תימחק מהטלפון.',
   addToList: 'הוספה לרשימה',
   allItems: 'כל המצרכים',
+  later: 'בהמשך',
+  buyLater: 'לקנות בהמשך',
   sets: 'ערכות',
   setName: 'שם הערכה',
   itemPage: 'לדף המצרך',

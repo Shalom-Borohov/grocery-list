@@ -36,7 +36,7 @@ export const finishShopping = ({ total, note, receipts }: FinishDetails, now: nu
       await db.listEntries.bulkDelete(finished.removedEntryIds)
       await db.listEntries.bulkPut(finished.keptEntries)
       await db.items.bulkUpdate(
-        finished.usualAmounts.map(({ itemId, amount }) => ({ key: itemId, changes: { usualAmount: amount } })),
+        finished.usualAmounts.map(({ itemId, amount }) => ({ key: itemId, changes: { usualAmount: amount, laterAt: undefined } })),
       )
     }
 

@@ -3,24 +3,27 @@ import { useId } from 'react'
 import { ChevronIcon } from '../../components/icons'
 import { LabelRow } from '../../components/LabelRow'
 import { SecondaryText } from '../../components/SecondaryText'
-import { COMMON_COPY } from '../../copy/common'
 import { amountForNewEntry } from '../../domain/amount'
-import { byName } from '../../domain/itemNames'
 import { secondaryLine } from '../../domain/secondaryLine'
 import type { Item } from '../../domain/types'
 import { itemPath } from '../../navigation/paths'
 
-export function AllItemsList({ items }: { items: Item[] }) {
+type ItemLinkListProps = {
+  heading: string
+  items: Item[]
+}
+
+export function ItemLinkList({ heading, items }: ItemLinkListProps) {
   const router = useIonRouter()
   const headingId = useId()
 
   return (
     <>
       <h2 id={headingId} className="section-heading">
-        {COMMON_COPY.allItems}
+        {heading}
       </h2>
       <ul className="label-list" aria-labelledby={headingId}>
-        {items.toSorted(byName).map((item) => {
+        {items.map((item) => {
           const line = secondaryLine(item)
 
           return (
