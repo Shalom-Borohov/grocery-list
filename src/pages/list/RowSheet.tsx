@@ -2,6 +2,7 @@ import { IonContent, useIonRouter } from '@ionic/react'
 import { AddableNote } from '../../components/AddableNote'
 import { AmountField } from '../../components/AmountField'
 import { PhotoSection } from '../../components/PhotoSection'
+import { PlaceField } from '../../components/PlaceField'
 import { PriceField } from '../../components/PriceField'
 import { SheetHeader } from '../../components/SheetHeader'
 import { SheetModal } from '../../components/SheetModal'
@@ -22,13 +23,14 @@ import type { SheetModalProps } from './useRowSheet'
 type RowSheetProps = {
   row: ListRow | undefined
   trips: Trip[]
+  places: string[]
   modalProps: SheetModalProps
   onClose: () => void
 }
 
-type RowSheetContentProps = Pick<RowSheetProps, 'trips' | 'onClose'> & { row: ListRow }
+type RowSheetContentProps = Pick<RowSheetProps, 'trips' | 'places' | 'onClose'> & { row: ListRow }
 
-function RowSheetContent({ row: { entry, item }, trips, onClose }: RowSheetContentProps) {
+function RowSheetContent({ row: { entry, item }, trips, places, onClose }: RowSheetContentProps) {
   const router = useIonRouter()
   const run = useAction()
   const editName = useEditRowName()
@@ -71,6 +73,7 @@ function RowSheetContent({ row: { entry, item }, trips, onClose }: RowSheetConte
             addButtonClassName="list-add-note"
             onSave={(note) => run(() => updateItem(item.id, { note }))}
           />
+          <PlaceField places={places} place={item.place} onChange={(place) => run(() => updateItem(item.id, { place }))} />
           <PhotoSection item={item} />
           <div className="list-sheet-actions">
             <button type="button" className="quiet-button" onClick={() => run(() => toggleMissing(entry.id))}>
@@ -95,7 +98,7 @@ const SHEET_HEIGHT = 0.9
 
 const SHEET_BREAKPOINTS = [CLOSED_BREAKPOINT, SHEET_HEIGHT]
 
-export function RowSheet({ row, trips, modalProps, onClose }: RowSheetProps) {
+export function RowSheet({ row, trips, places, modalProps, onClose }: RowSheetProps) {
   return (
     <SheetModal
       {...modalProps}
@@ -105,7 +108,7 @@ export function RowSheet({ row, trips, modalProps, onClose }: RowSheetProps) {
       initialBreakpoint={SHEET_HEIGHT}
       expandToScroll={false}
     >
-      {row && <RowSheetContent row={row} trips={trips} onClose={onClose} />}
+      {row && <RowSheetContent row={row} trips={trips} places={places} onClose={onClose} />}
     </SheetModal>
   )
 }

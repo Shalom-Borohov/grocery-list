@@ -27,6 +27,31 @@ describe('editing an item', () => {
     expect((await allRecords()).items[0].verdict).toBeUndefined()
   })
 
+  it('keeps a place, trimmed, and a blank place clears it', async () => {
+    const id = await createItem('עגבניות', NOW)
+
+    await updateItem(id, { place: ' ירקן ' })
+    expect((await allRecords()).items[0].place).toBe('ירקן')
+
+    await updateItem(id, { place: '  ' })
+    expect((await allRecords()).items[0].place).toBeUndefined()
+  })
+
+  it('gives a place only to an item it creates', async () => {
+    const milk = await createItem('חלב', NOW)
+
+    await updateItem(milk, { place: 'סופר' })
+    await createItem('חלב', NOW, 'ירקן')
+    await createItem('מלפפון', NOW, 'ירקן')
+
+    const places = (await allRecords()).items.map(({ name, place }) => [name, place]).toSorted()
+
+    expect(places).toEqual([
+      ['חלב', 'סופר'],
+      ['מלפפון', 'ירקן'],
+    ])
+  })
+
   it('renames an item, but not to the name of another item', async () => {
     const id = await createItem('ביצים', NOW)
 

@@ -16,6 +16,7 @@ import './picker.css'
 
 type AddPickerProps = {
   isOpen: boolean
+  place: string | undefined
   onDismiss: () => void
 }
 
@@ -33,12 +34,13 @@ type PickerBodyHandle = {
 
 type PickerBodyProps = {
   records: Records
+  place: string | undefined
   searchInput: RefObject<HTMLInputElement | null>
   ref: Ref<PickerBodyHandle>
   onDismiss: () => void
 }
 
-function PickerBody({ records, searchInput, ref, onDismiss }: PickerBodyProps) {
+function PickerBody({ records, place, searchInput, ref, onDismiss }: PickerBodyProps) {
   const [query, setQuery] = useState(EMPTY_QUERY)
 
   useImperativeHandle(ref, () => ({
@@ -53,7 +55,7 @@ function PickerBody({ records, searchInput, ref, onDismiss }: PickerBodyProps) {
   const timesTaken = useMemo(() => timesTakenByItem(records.trips), [records.trips])
   const usualIds = useMemo(() => usualItemIds(records.trips), [records.trips])
   const entryByItem = new Map(records.entries.map((listEntry) => [listEntry.itemId, listEntry]))
-  const { addedCount, takenOffEntries, toggleItem, createAndAdd, addTyped, pour } = usePickerActions(records.entries)
+  const { addedCount, takenOffEntries, toggleItem, createAndAdd, addTyped, pour } = usePickerActions(records.entries, place)
   const rowsProps = { entryByItem, takenOffByItem: takenOffEntries, onToggle: toggleItem }
   const scrollHidesKeyboard = useFingerScrollHidesKeyboard(searchInput)
 
@@ -117,7 +119,7 @@ function PickerBody({ records, searchInput, ref, onDismiss }: PickerBodyProps) {
   )
 }
 
-export function AddPicker({ isOpen, onDismiss }: AddPickerProps) {
+export function AddPicker({ isOpen, place, onDismiss }: AddPickerProps) {
   const records = useRecords()
   const searchInput = useRef<HTMLInputElement>(null)
   const pickerBody = useRef<PickerBodyHandle>(null)
@@ -135,7 +137,7 @@ export function AddPicker({ isOpen, onDismiss }: AddPickerProps) {
       onDidDismiss={onDismiss}
     >
       {records && (
-        <PickerBody ref={pickerBody} records={records} searchInput={searchInput} onDismiss={onDismiss} />
+        <PickerBody ref={pickerBody} records={records} place={place} searchInput={searchInput} onDismiss={onDismiss} />
       )}
     </SheetModal>
   )

@@ -48,6 +48,32 @@ describe('a shopping trip', () => {
     )
   })
 
+  it('files only the rows of the place shown, and leaves the other places as they were', async () => {
+    const listInPlace = async (name: string, place?: string) => addToList(await createItem(name, NOW, place), NOW)
+    const tomatoes = await listInPlace('עגבניות', 'ירקן')
+    const bread = await listInPlace('לחם')
+    const milk = await listInPlace('חלב', 'סופר')
+    const eggs = await listInPlace('ביצים', 'סופר')
+
+    await toggleMissing(eggs)
+    await finishShopping({ receipts: [] }, NOW + 1)
+    await toggleTaken(tomatoes, NOW + 2)
+    await toggleTaken(bread, NOW + 3)
+    await toggleTaken(milk, NOW + 4)
+    await finishShopping({ receipts: [] }, NOW + 10, 'ירקן')
+
+    const { trips, entries } = await allRecords()
+    const yarkanTrip = trips.find(({ finishedAt }) => finishedAt === NOW + 10)
+
+    expect(yarkanTrip?.lines.map(({ name }) => name).toSorted()).toEqual(['לחם', 'עגבניות'].toSorted())
+    expect(entries.map(({ id, state, missedLastTrip }) => [id, state, missedLastTrip]).toSorted()).toEqual(
+      [
+        [milk, 'taken', undefined],
+        [eggs, 'waiting', true],
+      ].toSorted(),
+    )
+  })
+
   it('keeps the receipt photos of the trip', async () => {
     const [milk] = await listOf('חלב')
 

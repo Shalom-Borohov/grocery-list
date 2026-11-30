@@ -33,6 +33,7 @@ A private grocery list that learns from the owner's own trips. Notes apps and li
 ## Capabilities and Constraints
 
 - One open list; saved sets of items can be poured into it. Items are ticked straight on the list, and finishing files the trip.
+- An item can have a place (ירקן, סופר). The list can show one place at a time, and finishing there files that place's trip.
 - In the shop an item is waiting, taken or "לא היה" (the shop didn't have it). What wasn't taken stays on the list for next time.
 - An item keeps a name, a note, one photo, a usual quantity, an optional verdict ("לקנות שוב" / "לא לקנות שוב") and the prices the owner chose to record.
 - The lessons the owner asked for: whether an item was good or bad, and how much to buy.
@@ -41,7 +42,7 @@ A private grocery list that learns from the owner's own trips. Notes apps and li
 - Items the owner usually buys and hasn't listed are offered first when adding.
 - Hebrew UI, full RTL. Brand names are often in English, so screens mix RTL and LTR text.
 - Photos and data live on the device only, with a zip backup exported by hand.
-- Out of the first version: the shop per trip, sending the list as text, aisles or categories, reading receipts automatically, barcodes, sharing between phones.
+- Out of the first version: the shop per trip, sending the list as text, aisles or categories within a place, reading receipts automatically, barcodes, sharing between phones.
 - Behaviour is decided in `docs/specs/2026-11-17-grocery-list-design.md`.
 
 ## Brand Commitments

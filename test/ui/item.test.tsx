@@ -2,6 +2,7 @@ import { fireEvent, screen, waitFor, within } from '@testing-library/react'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { createItem, setItemPhoto } from '../../src/data/itemsRepo'
 import { addToList, toggleMissing, toggleTaken, updateEntry } from '../../src/data/listRepo'
+import { allRecords } from '../../src/data/recordsContext'
 import { finishShopping } from '../../src/data/tripsRepo'
 import { freezeDate } from '../helpers/clock'
 import { resetDb } from '../helpers/db'
@@ -12,6 +13,7 @@ import {
   alertHeader,
   alertMessage,
   alertShown,
+  answerAlert,
   clickAlertButton,
   modalDismissed,
   shownSheetName,
@@ -211,6 +213,51 @@ describe('item page', () => {
     expect(await screen.findByRole('heading', { level: 1, name: 'עגבניות שרי מתוקות' })).toBeVisible()
     expect(screen.getByText('2.5')).toBeVisible()
     expect(screen.getByText('רק מהאריזה הסגורה')).toBeVisible()
+  })
+
+  it('picks the place in the edit sheet and keeps it on שמירה', async () => {
+    const itemId = await addTomatoes()
+
+    await createItem('חלב', CREATED_AT, 'סופר')
+    await createItem('מלפפון', CREATED_AT, 'ירקן')
+
+    renderAt(`/tabs/items/item/${itemId}`)
+    await openEditSheet()
+
+    const places = screen.getByRole('group', { name: 'מקום' })
+
+    expect(within(places).getAllByRole('button').map((choice) => choice.textContent)).toEqual([
+      'ירקן',
+      'סופר',
+      'מקום חדש',
+    ])
+
+    fireEvent.click(within(places).getByRole('button', { name: 'ירקן' }))
+    expect((await allRecords()).items.find(({ id }) => id === itemId)?.place).toBeUndefined()
+
+    await saveEditSheet()
+
+    expect((await allRecords()).items.find(({ id }) => id === itemId)?.place).toBe('ירקן')
+  })
+
+  it('shows a place made with "מקום חדש" in the edit sheet as chosen before שמירה', async () => {
+    const itemId = await addTomatoes()
+
+    renderAt(`/tabs/items/item/${itemId}`)
+    await openEditSheet()
+
+    const shown = alertShown()
+
+    fireEvent.click(within(screen.getByRole('group', { name: 'מקום' })).getByRole('button', { name: 'מקום חדש' }))
+    await shown
+    answerAlert('שוק', 'הוספה')
+
+    const market = await within(screen.getByRole('group', { name: 'מקום' })).findByRole('button', { name: 'שוק' })
+
+    expect(market).toHaveAttribute('aria-pressed', 'true')
+
+    fireEvent.click(market)
+    expect(within(screen.getByRole('group', { name: 'מקום' })).queryByRole('button', { name: 'שוק' })).toBeNull()
   })
 
   it('opens the edit sheet from the note, and keeps the old name when the name is cleared', async () => {

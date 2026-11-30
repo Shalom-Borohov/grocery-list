@@ -7,7 +7,7 @@ import { AddPicker } from '../../src/pages/list/picker/AddPicker'
 export const pickerTree = (isOpen: boolean, onDismiss: () => void) => (
   <IonApp>
     <RecordsProvider>
-      <AddPicker isOpen={isOpen} onDismiss={onDismiss} />
+      <AddPicker isOpen={isOpen} place={undefined} onDismiss={onDismiss} />
     </RecordsProvider>
   </IonApp>
 )

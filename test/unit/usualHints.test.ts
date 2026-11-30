@@ -2,8 +2,17 @@ import { describe, expect, it } from 'vitest'
 import { timesTakenByItem, usualItemIds } from '../../src/domain/usualHints'
 import { line, trip } from '../helpers/records'
 
-const tripTaking = (finishedAt: number, itemIds: string[]) =>
-  trip({ id: `trip-${finishedAt}`, finishedAt, lines: itemIds.map((itemId) => line({ itemId, name: itemId })) })
+const MORNING = 10
+
+const EVENING = 18
+
+const tripOn = (day: number, hour: number, itemIds: string[]) => {
+  const finishedAt = new Date(2026, 10, day, hour).getTime()
+
+  return trip({ id: `trip-${finishedAt}`, finishedAt, lines: itemIds.map((itemId) => line({ itemId, name: itemId })) })
+}
+
+const tripTaking = (day: number, itemIds: string[]) => tripOn(day, MORNING, itemIds)
 
 describe('what you usually buy', () => {
   it('offers nothing before the third trip', () => {
@@ -30,6 +39,19 @@ describe('what you usually buy', () => {
     ]
 
     expect(usualItemIds(trips)).toEqual(['bread', 'eggs'])
+  })
+
+  it('counts the trips filed on one day as one, so splitting a day by place keeps the hints', () => {
+    const trips = [
+      tripTaking(1, ['tomatoes']),
+      tripOn(1, EVENING, ['milk']),
+      tripTaking(2, ['tomatoes']),
+      tripOn(2, EVENING, ['milk']),
+      tripTaking(3, ['milk']),
+      tripTaking(4, ['milk']),
+    ]
+
+    expect(usualItemIds(trips)).toEqual(['milk', 'tomatoes'])
   })
 
   it('leaves out items the shop did not have', () => {
