@@ -61,6 +61,7 @@ export const COMMON_COPY = {
   allListed: 'הכול כבר ברשימה',
   exportBackup: 'ייצוא גיבוי',
   backupReady: 'הגיבוי מוכן לשיתוף.',
+  neverBackedUp: 'עדיין לא נעשה גיבוי',
   share: 'שיתוף',
   receiptNumber: (number: number) => `קבלה ${number}`,
   pouredCount: (count: number) => `נוספו ${count} לרשימה`,

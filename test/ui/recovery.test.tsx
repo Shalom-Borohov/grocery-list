@@ -3,6 +3,7 @@ import { beforeEach, describe, expect, it } from 'vitest'
 import { App } from '../../src/App'
 import { db } from '../../src/data/db'
 import { createItem, setItemPhoto } from '../../src/data/itemsRepo'
+import { readLastBackup } from '../../src/data/lastBackup'
 import { addToList } from '../../src/data/listRepo'
 import { freezeDate } from '../helpers/clock'
 import { resetDb } from '../helpers/db'
@@ -114,6 +115,16 @@ describe('a page that cannot draw', () => {
 
     expect({ items: await db.items.toArray(), entries: await db.listEntries.toArray() }).toEqual(before)
     expect(await db.table(db.items.name).get(itemWithUnreadableName.id)).toEqual(itemWithUnreadableName)
+  })
+
+  it('does not count as a backup, since the file may not import', async () => {
+    const share = stubShare()
+
+    await openOnBadItem()
+    tapExport()
+    await sharedArchive(share)
+
+    expect(readLastBackup()).toBeUndefined()
   })
 
   it('reloads at the start, so the page that could not draw does not open again', async () => {

@@ -30,4 +30,5 @@ setupIonicReact(IONIC_CONFIG)
 
 afterEach(() => {
   cleanup()
+  localStorage.clear()
 })

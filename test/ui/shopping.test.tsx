@@ -15,7 +15,8 @@ const rowBody = (name: string) => screen.getByRole('button', { name })
 
 const ring = (name: string) => screen.getByRole('button', { name: `נלקח: ${name}` })
 
-const rowNames = () => Array.from(document.querySelectorAll('.label-row-name'), (element) => element.textContent)
+const rowNames = () =>
+  Array.from(document.querySelectorAll('.label-list .label-row-name'), (element) => element.textContent)
 
 async function entryOf(itemId: string) {
   const found = (await allRecords()).entries.find((entry) => entry.itemId === itemId)

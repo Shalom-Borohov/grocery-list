@@ -26,4 +26,6 @@ export const LIST_COPY = {
   pricedShare: (priced: number, taken: number) => `לפי המחירים של ${priced} מתוך ${taken} מצרכים`,
   removeReceipt: (number: number) => `הסרת קבלה ${number}`,
   tripSaved: 'הקנייה נשמרה',
+  lastBackupDaysAgo: (days: number) => `הגיבוי האחרון לפני ${days} ימים`,
+  preparingBackup: 'מכין גיבוי…',
 } as const
