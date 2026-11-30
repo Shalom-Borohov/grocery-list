@@ -6,7 +6,7 @@ import { addToList, toggleMissing, toggleTaken, updateEntry } from '../../src/da
 import { allRecords } from '../../src/data/recordsContext'
 import { resetDb } from '../helpers/db'
 import { swipeOption } from '../helpers/ionic'
-import { amount, line, packOf, trip } from '../helpers/records'
+import { amount, line, measuredPackOf, packOf, trip } from '../helpers/records'
 import { renderAt } from '../helpers/renderAt'
 
 const NOW = 1_700_000_000_000
@@ -147,10 +147,70 @@ describe('shopping from the list', () => {
     await updateEntry((await entryOf(soap)).id, { amount: packOf(1, 99) })
     await waitFor(() => expect(within(packSizeGroup).getByRole('button', { name: 'יותר באריזה' })).toBeDisabled())
 
-    fireEvent.click(screen.getByRole('button', { name: 'ק״ג' }))
+    fireEvent.click(within(screen.getByRole('group', { name: 'יחידה' })).getByRole('button', { name: 'ק״ג' }))
 
     await waitFor(async () => expect((await entryOf(soap)).amount).toEqual(amount(1, 'kilogram')))
     await waitFor(() => expect(screen.queryByRole('group', { name: 'כמה באריזה' })).not.toBeInTheDocument())
+  })
+
+  it('makes 2 packs of 500 גרם from the sheet, measuring the pack in its own unit', async () => {
+    const [pasta] = await shopWith(['פסטה'])
+
+    renderAt('/tabs/list')
+    fireEvent.click(await screen.findByRole('button', { name: 'כמות ומחיר: פסטה' }))
+    fireEvent.click(within(await screen.findByRole('group', { name: 'יחידה' })).getByRole('button', { name: 'אריזה' }))
+
+    const packUnits = await screen.findByRole('group', { name: 'יחידה באריזה' })
+
+    expect(within(packUnits).getAllByRole('button').map((button) => button.textContent)).toEqual([
+      'יח׳ באריזה',
+      'ק״ג באריזה',
+      'גרם באריזה',
+      'ליטר באריזה',
+      'מ״ל באריזה',
+    ])
+    expect(screen.getAllByRole('button', { name: 'ק״ג' })).toHaveLength(1)
+    expect(within(packUnits).getByRole('button', { name: 'יח׳ באריזה' })).toHaveAttribute('aria-pressed', 'true')
+
+    fireEvent.click(within(packUnits).getByRole('button', { name: 'גרם באריזה' }))
+    await waitFor(async () => expect((await entryOf(pasta)).amount).toEqual(measuredPackOf(1, 100, 'gram')))
+    expect(await within(packUnits).findByRole('button', { name: 'גרם באריזה', pressed: true })).toBeVisible()
+
+    const packSizeGroup = screen.getByRole('group', { name: 'כמה באריזה' })
+
+    fireEvent.click(within(packSizeGroup).getByRole('button', { name: 'יותר באריזה' }))
+    await waitFor(async () => expect((await entryOf(pasta)).amount).toEqual(measuredPackOf(1, 200, 'gram')))
+    expect(await within(packSizeGroup).findByDisplayValue('200')).toBeVisible()
+    fireEvent.click(screen.getByRole('button', { name: 'יותר' }))
+
+    await waitFor(async () => expect((await entryOf(pasta)).amount).toEqual(measuredPackOf(2, 200, 'gram')))
+    await waitFor(() => expect(screen.getByRole('textbox', { name: 'כמות' })).toHaveValue('2'))
+
+    fireEvent.click(within(packUnits).getByRole('button', { name: 'יח׳ באריזה' }))
+
+    await waitFor(async () => expect((await entryOf(pasta)).amount).toEqual(packOf(2, 2)))
+  })
+
+  it('offers מ״ל after ליטר in the unit switch', async () => {
+    const [oil] = await shopWith(['שמן זית'])
+
+    renderAt('/tabs/list')
+    fireEvent.click(await screen.findByRole('button', { name: 'כמות ומחיר: שמן זית' }))
+
+    const units = await screen.findByRole('group', { name: 'יחידה' })
+
+    expect(within(units).getAllByRole('button').map((button) => button.textContent)).toEqual([
+      'יח׳',
+      'אריזה',
+      'ק״ג',
+      'גרם',
+      'ליטר',
+      'מ״ל',
+    ])
+
+    fireEvent.click(within(units).getByRole('button', { name: 'מ״ל' }))
+
+    await waitFor(async () => expect((await entryOf(oil)).amount).toEqual(amount(100, 'milliliter')))
   })
 
   it('offers the last recorded price as a hint and saves only a typed price', async () => {

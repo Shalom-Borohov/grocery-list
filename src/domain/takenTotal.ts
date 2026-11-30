@@ -6,7 +6,7 @@ export type TakenTotal = {
   pricedCount: number
 }
 
-const PRICED_PER_ROW_UNITS: ReadonlySet<Unit> = new Set(['gram'])
+const PRICED_PER_ROW_UNITS: ReadonlySet<Unit> = new Set(['gram', 'milliliter'])
 
 const rowCost = ({ amount, price }: ListEntry & { price: number }) =>
   PRICED_PER_ROW_UNITS.has(amount.unit) ? price : price * amount.quantity
