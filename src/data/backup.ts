@@ -1,10 +1,11 @@
 import { strFromU8, strToU8, unzipSync, Zip, ZipDeflate, ZipPassThrough } from 'fflate'
-import { array, type InferOutput, literal, number, object, parse, parseJson, pipe, string } from 'valibot'
+import { array, type InferOutput, literal, number, object, optional, parse, parseJson, pipe, string } from 'valibot'
 import {
   isStoredPhoto,
   itemSchema,
   listEntrySchema,
   savedSetSchema,
+  shopSchema,
   type StoredPhoto,
   tripSchema,
 } from '../domain/types'
@@ -39,6 +40,7 @@ const backupFileSchema = pipe(
     listEntries: array(listEntrySchema),
     trips: array(tripSchema),
     sets: array(savedSetSchema),
+    shops: optional(array(shopSchema), []),
   }),
 )
 
@@ -102,6 +104,7 @@ export const exportBackup = (now: number) =>
       listEntries: await db.listEntries.toArray(),
       trips: await db.trips.toArray(),
       sets: await db.sets.toArray(),
+      shops: await db.shops.toArray(),
     }
 
     return zipBackup(now, records, await db.photos.toArray(), await db.thumbnails.toArray())
@@ -158,6 +161,7 @@ export async function restoreBackup(backup: ParsedBackup) {
     await db.listEntries.bulkAdd(backup.listEntries)
     await db.trips.bulkAdd(backup.trips)
     await db.sets.bulkAdd(backup.sets)
+    await db.shops.bulkAdd(backup.shops)
     await db.photos.bulkAdd(backup.photos)
     await db.thumbnails.bulkAdd(backup.thumbnails)
   })

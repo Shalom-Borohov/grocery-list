@@ -12,8 +12,16 @@ export const readTrips = () => db.trips.toArray()
 
 export const readSets = () => db.sets.toArray()
 
-export async function allRecords(): Promise<Records> {
-  const [items, entries, trips, sets] = await Promise.all([readItems(), readEntries(), readTrips(), readSets()])
+export const readShops = () => db.shops.toArray()
 
-  return { items, entries, trips, sets }
+export async function allRecords(): Promise<Records> {
+  const [items, entries, trips, sets, shops] = await Promise.all([
+    readItems(),
+    readEntries(),
+    readTrips(),
+    readSets(),
+    readShops(),
+  ])
+
+  return { items, entries, trips, sets, shops }
 }

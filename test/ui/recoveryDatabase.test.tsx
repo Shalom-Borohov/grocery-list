@@ -6,7 +6,7 @@ import { stubShare } from '../helpers/share'
 
 const STORED_VERSION_OF_FIRST_SCHEMA = 10
 
-const STORE_NAMES = ['listEntries', 'trips', 'sets', 'settings', 'photos', 'thumbnails']
+const STORE_NAMES = ['listEntries', 'trips', 'sets', 'settings', 'photos', 'thumbnails', 'shops']
 
 const item = { id: 'item-1', name: 'חלב', createdAt: 1, photoId: 'photo-1' }
 
@@ -20,10 +20,13 @@ const thumbnail = { id: 'photo-1', bytes: new Uint8Array([255, 216, 10]).buffer 
 
 const notAPhoto = { id: 'photo-2', bytes: 'not bytes' }
 
+const shop = { id: 'shop-1', name: 'מחסני השוק', note: 'לבוא ב-21:00', createdAt: 4 }
+
 const ITEM_ROWS = [item, itemWithoutName]
 
 const ROWS: Partial<Record<string, object[]>> = {
   listEntries: [entry],
+  shops: [shop],
   photos: [photo, notAPhoto],
   thumbnails: [thumbnail],
 }
@@ -81,6 +84,7 @@ describe('a database the app cannot upgrade', () => {
     expect(data.listEntries).toEqual([entry])
     expect(data.trips).toEqual([])
     expect(data.sets).toEqual([])
+    expect(data.shops).toEqual([shop])
     expect([...files['photos/photo-1.jpg']]).toEqual([255, 216, 9])
     expect([...files['thumbnails/photo-1.jpg']]).toEqual([255, 216, 10])
     expect(files['photos/photo-2.jpg']).toBeUndefined()
