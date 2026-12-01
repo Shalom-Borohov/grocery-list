@@ -4,7 +4,7 @@ import { createItem } from '../../src/data/itemsRepo'
 import { addToList, toggleMissing, toggleTaken, updateEntry } from '../../src/data/listRepo'
 import { allRecords } from '../../src/data/recordsContext'
 import { resetDb } from '../helpers/db'
-import { modalDismissed, shownSheetName, toastMessages } from '../helpers/overlays'
+import { modalDismissed, shownSheetName, toastMessages, toastPlacements } from '../helpers/overlays'
 import { cameraPhoto, PHOTO_URL, stubObjectUrls } from '../helpers/photo'
 import { renderAt } from '../helpers/renderAt'
 
@@ -69,6 +69,19 @@ describe('finishing a trip', () => {
 
     fireEvent.change(total, { target: { value: '84.5' } })
     expect(screen.getByRole('button', { name: 'שמירה' })).toBeEnabled()
+  })
+
+  it('says the trip was saved at the bottom, above the tab bar, clear of + and "סיום"', async () => {
+    await shopTakingMilkWithoutCoffee()
+    await openFinishSheet()
+
+    fireEvent.click(screen.getByRole('button', { name: 'שמירה' }))
+
+    await waitFor(() =>
+      expect(toastPlacements()).toEqual([
+        { position: 'bottom', positionAnchor: document.querySelector('ion-tab-bar'), swipeGesture: 'vertical' },
+      ]),
+    )
   })
 
   it('files the trip with its total, receipt and note, and the list goes back to its plain header', async () => {

@@ -4,7 +4,7 @@ import { createItem } from '../../src/data/itemsRepo'
 import { saveLastBackup } from '../../src/data/lastBackup'
 import { addToList, toggleMissing, toggleTaken } from '../../src/data/listRepo'
 import { finishShopping } from '../../src/data/tripsRepo'
-import { freezeDate } from '../helpers/clock'
+import { freezeDate, SETTLED_WITHIN_MS, SLOW_TEST_MS } from '../helpers/clock'
 import { resetDb } from '../helpers/db'
 import { toastMessages } from '../helpers/overlays'
 import { sharedArchive } from '../helpers/recovery'
@@ -97,6 +97,16 @@ describe('the backup reminder on the list', () => {
     await finishShopping({ receipts: [] }, NOW)
     expect(await screen.findByRole('button', { name: EIGHT_DAYS })).toBeVisible()
   })
+
+  it('stays through the first tick of a trip and steps aside when the list settles', async () => {
+    await openListBackedUpEightDaysAgo()
+
+    fireEvent.click(screen.getByRole('button', { name: 'נלקח: חלב' }))
+
+    expect(await screen.findByRole('heading', { name: 'נשארו 0' })).toBeInTheDocument()
+    expect(reminderRow()).toBeInTheDocument()
+    await waitFor(() => expect(reminderRow()).not.toBeInTheDocument(), { timeout: SETTLED_WITHIN_MS })
+  }, SLOW_TEST_MS)
 
   it('shares the backup zip on a tap, and goes away once shared', async () => {
     const share = stubShare()

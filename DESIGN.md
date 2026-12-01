@@ -240,7 +240,7 @@ Nearly flat. White labels lift off the grey ground by colour and one hairline-so
 - **Raised** (`box-shadow: 0 4px 14px rgba(20, 22, 26, 0.1)`): the item page's main card only.
 
 ### Named Rules
-**The Taken Sinks Rule.** A taken label loses its shadow, takes the taken grey and moves below the waiting ones; it never floats.
+**The Taken Sinks Rule.** A taken label loses its shadow, takes the taken grey and moves below the waiting ones once the list settles; it never floats.
 
 ## Shapes
 
@@ -250,7 +250,7 @@ Everything is rounded; nothing is square or edge to edge. Label rows and control
 
 ### Label Row (signature)
 The shelf label. A white 14px card, min 60px, with a fixed amount column (numeral at 1.625rem/800, unit as a caption beneath, 1px divider on its inline-end side), then the name (body strong, one line) and one secondary line (label size): the note, or the verdict as a word ("לקנות שוב" in ink 500, "לא לקנות שוב" in warning red 500), or "לא היה" in red. An optional 40px photo and a trailing slot (tick ring, chevron, or price) follow. The whole row is the tap target, except on the list (below).
-- **Taken:** taken grey ground, no shadow, taken text, name struck through, tick ring filled yellow with an ink tick; it sinks below waiting rows with a single 200ms ease-out slide (12px, from 0.6 opacity), a plain swap under reduced motion.
+- **Taken:** taken grey ground, no shadow, taken text, name struck through, tick ring filled yellow with an ink tick; it stays in place until the list has been still for 1.5s, then every row glides to its new place in 250ms (ease-in-out, transform only), a plain swap under reduced motion. The ring shrinks to 0.96 while pressed (150ms ease-out).
 - **Swipe:** the row sits in an end-side swipe; every swipe action also has a tap path.
 - **On the list:** the row opens its sheet, and the tick ring is its own target: the 28px ring centred in a 48px-wide tap area as tall as the row, the only place that takes the item. The photo leaves the body and becomes a square at the row's end, after the ring: the 40px photo, or a 40px ground tile with a 20px soft-ink camera. It opens the row's sheet too, and dims with a taken row.
 

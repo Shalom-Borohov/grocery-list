@@ -3,6 +3,7 @@ import { beforeEach, describe, expect, it } from 'vitest'
 import { createItem, setItemPhoto, updateItem } from '../../src/data/itemsRepo'
 import { addToList, toggleMissing, toggleTaken } from '../../src/data/listRepo'
 import { allRecords } from '../../src/data/recordsContext'
+import { PAST_DOUBLE_TAP_MS, pause, SLOW_TEST_MS } from '../helpers/clock'
 import { resetDb } from '../helpers/db'
 import { expectElementsInOrder, sheetOf, swipeOption } from '../helpers/ionic'
 import { modalDismissed } from '../helpers/overlays'
@@ -122,12 +123,13 @@ describe('the list', () => {
     expect(screen.getByRole('button', { name: 'נלקח: חלב' })).toHaveAttribute('aria-pressed', 'true')
     expect(screen.getByRole('button', { name: 'סיום' })).toBeVisible()
 
+    await pause(PAST_DOUBLE_TAP_MS)
     fireEvent.click(screen.getByRole('button', { name: 'נלקח: חלב' }))
 
     expect(await screen.findByRole('heading', { level: 1, name: 'רשימה' })).toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'נלקח: חלב' })).toHaveAttribute('aria-pressed', 'false')
     expect(screen.queryByRole('button', { name: 'סיום' })).not.toBeInTheDocument()
-  })
+  }, SLOW_TEST_MS)
 
   it('removes an entry from its swipe option', async () => {
     await addToList(await createItem('חלב', NOW), NOW)
