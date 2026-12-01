@@ -1,3 +1,7 @@
+.list-body {
+  --list-header-height: 96px;
+}
+
 .list-body .round-button svg {
   width: 16px;
   height: 16px;
@@ -7,8 +11,14 @@
   display: flex;
   align-items: center;
   gap: 12px;
-  padding-inline-end: var(--app-gutter);
-  margin-bottom: 14px;
+  box-sizing: border-box;
+  min-height: var(--list-header-height);
+  padding: 12px var(--app-gutter);
+}
+
+.home-header .page-title,
+.home-header .list-count {
+  padding: 0;
 }
 
 .backup-reminder-row {
@@ -46,7 +56,7 @@
   align-items: center;
   gap: 12px;
   box-sizing: border-box;
-  min-height: 96px;
+  min-height: var(--list-header-height);
   padding: 12px var(--app-gutter);
 }
 
@@ -112,19 +122,6 @@
   min-width: 0;
 }
 
-@media (prefers-reduced-motion: no-preference) {
-  .entry-item .label-row.is-taken {
-    animation: entry-sink 200ms ease-out;
-  }
-}
-
-@keyframes entry-sink {
-  from {
-    opacity: 0.6;
-    transform: translateY(-12px);
-  }
-}
-
 .entry-tick-button,
 .entry-photo-button {
   display: flex;
@@ -145,6 +142,16 @@
 
 .entry-tick-button .tick-ring {
   margin-inline: 0;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .entry-tick-button .tick-ring {
+    transition: transform 150ms cubic-bezier(0.32, 0.72, 0, 1);
+  }
+
+  .entry-tick-button:active .tick-ring {
+    transform: scale(0.96);
+  }
 }
 
 .entry-photo-button .label-row-photo {

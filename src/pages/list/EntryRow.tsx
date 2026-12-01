@@ -15,12 +15,13 @@ import type { ListRow } from './listRows'
 
 type EntryRowProps = {
   row: ListRow
+  onHold: () => void
   onOpenSheet: () => void
 }
 
 type SwipeAction = { label: string; color: string; act: () => Promise<unknown> }
 
-function swipeActionsFor(entry: ListEntry): SwipeAction[] {
+function swipeActionsFor(entry: ListEntry, onHold: () => void): SwipeAction[] {
   if (entry.state === 'taken') {
     return []
   }
@@ -28,7 +29,11 @@ function swipeActionsFor(entry: ListEntry): SwipeAction[] {
   const missingToggle: SwipeAction = {
     label: LIST_COPY.missingToggle(entry.state === 'missing'),
     color: 'medium',
-    act: () => toggleMissing(entry.id),
+    act: () => {
+      onHold()
+
+      return toggleMissing(entry.id)
+    },
   }
 
   return [missingToggle, { label: LIST_COPY.remove, color: 'danger', act: () => removeEntry(entry.id) }]
@@ -51,14 +56,14 @@ function EntrySecondary({ price, line }: EntrySecondaryProps) {
 
 const shownPrice = (entry: ListEntry) => (entry.state === 'missing' ? undefined : entry.price)
 
-export function EntryRow({ row: { entry, item }, onOpenSheet }: EntryRowProps) {
+export function EntryRow({ row: { entry, item }, onHold, onOpenSheet }: EntryRowProps) {
   const sliding = useRef<HTMLIonItemSlidingElement>(null)
   const run = useAction()
   const line = secondaryLine(item, entry)
   const price = shownPrice(entry)
   const hasSecondary = price !== undefined || line !== undefined
   const isTaken = entry.state === 'taken'
-  const swipeActions = swipeActionsFor(entry)
+  const swipeActions = swipeActionsFor(entry, onHold)
   const canSwipe = swipeActions.length > 0
 
   function swipe(action: SwipeAction) {
@@ -71,7 +76,10 @@ export function EntryRow({ row: { entry, item }, onOpenSheet }: EntryRowProps) {
       <EntryTickButton
         isTaken={isTaken}
         label={LIST_COPY.rowTick(itemLabel(item))}
-        onTap={() => run(() => toggleTaken(entry.id, Date.now()))}
+        onTap={() => {
+          onHold()
+          run(() => toggleTaken(entry.id, Date.now()))
+        }}
       />
       <EntryPhotoButton photoId={item.photoId} label={LIST_COPY.rowPhoto(itemLabel(item))} onTap={onOpenSheet} />
     </>

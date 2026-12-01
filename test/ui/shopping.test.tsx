@@ -4,12 +4,15 @@ import { db } from '../../src/data/db'
 import { createItem, updateItem } from '../../src/data/itemsRepo'
 import { addToList, toggleMissing, toggleTaken, updateEntry } from '../../src/data/listRepo'
 import { allRecords } from '../../src/data/recordsContext'
+import { PAST_DOUBLE_TAP_MS, pause, SETTLED_WITHIN_MS, SHORT_OF_SETTLE_MS, SLOW_TEST_MS } from '../helpers/clock'
 import { resetDb } from '../helpers/db'
-import { swipeOption } from '../helpers/ionic'
+import { ionElement, swipeOption } from '../helpers/ionic'
 import { amount, line, measuredPackOf, packOf, trip } from '../helpers/records'
 import { renderAt } from '../helpers/renderAt'
 
 const NOW = 1_700_000_000_000
+
+
 
 const rowBody = (name: string) => screen.getByRole('button', { name })
 
@@ -69,7 +72,7 @@ describe('shopping from the list', () => {
     expect(await screen.findByText('1 בעגלה')).toBeVisible()
   })
 
-  it('takes an item with one tap on its ring: it sinks, is struck and ticked, and the count drops; a second tap puts it back', async () => {
+  it('takes an item with one tap on its ring: it is struck and ticked in place, the count drops, and it sinks once the list settles', async () => {
     await shopWith(['חלב', 'ביצים', 'קפה'])
 
     renderAt('/tabs/list')
@@ -78,17 +81,106 @@ describe('shopping from the list', () => {
     fireEvent.click(ring('חלב'))
 
     await screen.findByRole('heading', { name: 'נשארו 2' })
-    expect(rowNames()).toEqual(['ביצים', 'קפה', 'חלב'])
+    expect(rowNames()).toEqual(['חלב', 'ביצים', 'קפה'])
     expect(ring('חלב')).toHaveAttribute('aria-pressed', 'true')
     expect(ring('חלב').closest('.label-row')).toHaveClass('is-taken')
     expect(ring('חלב').querySelector('.tick-ring')).toHaveClass('is-ticked')
     expect(screen.getByText('1 בעגלה')).toBeVisible()
 
+    await waitFor(() => expect(rowNames()).toEqual(['ביצים', 'קפה', 'חלב']), { timeout: SETTLED_WITHIN_MS })
+  }, SLOW_TEST_MS)
+
+  it('takes an item back with a later second tap, and nothing moved', async () => {
+    await shopWith(['חלב', 'ביצים', 'קפה'])
+
+    renderAt('/tabs/list')
+    await screen.findByText('חלב')
+
+    fireEvent.click(ring('חלב'))
+    await screen.findByRole('heading', { name: 'נשארו 2' })
+    await pause(PAST_DOUBLE_TAP_MS)
     fireEvent.click(ring('חלב'))
 
-    await waitFor(() => expect(ring('חלב')).toHaveAttribute('aria-pressed', 'false'))
+    expect(await screen.findByRole('heading', { name: 'רשימה' })).toBeInTheDocument()
+    expect(ring('חלב')).toHaveAttribute('aria-pressed', 'false')
     expect(rowNames()).toEqual(['חלב', 'ביצים', 'קפה'])
-  })
+  }, SLOW_TEST_MS)
+
+  it('counts a double tap on a ring as one tap', async () => {
+    const [milk] = await shopWith(['חלב', 'ביצים', 'קפה'])
+
+    renderAt('/tabs/list')
+    await screen.findByText('חלב')
+
+    fireEvent.click(ring('חלב'))
+    fireEvent.click(ring('חלב'))
+
+    await screen.findByRole('heading', { name: 'נשארו 2' })
+    await pause(PAST_DOUBLE_TAP_MS)
+    expect((await entryOf(milk)).state).toBe('taken')
+  }, SLOW_TEST_MS)
+
+  it('holds the order until the list has been still since the last tick', async () => {
+    await shopWith(['חלב', 'ביצים', 'קפה'])
+
+    renderAt('/tabs/list')
+    await screen.findByText('חלב')
+
+    fireEvent.click(ring('חלב'))
+    await screen.findByRole('heading', { name: 'נשארו 2' })
+    await pause(SHORT_OF_SETTLE_MS)
+    fireEvent.click(ring('ביצים'))
+    await screen.findByRole('heading', { name: 'נשארו 1' })
+    await pause(SHORT_OF_SETTLE_MS)
+
+    expect(rowNames()).toEqual(['חלב', 'ביצים', 'קפה'])
+    await waitFor(() => expect(rowNames()).toEqual(['קפה', 'חלב', 'ביצים']), { timeout: SETTLED_WITHIN_MS })
+  }, SLOW_TEST_MS)
+
+  it('waits longer while a finger is on the list', async () => {
+    await shopWith(['חלב', 'ביצים', 'קפה'])
+
+    renderAt('/tabs/list')
+    await screen.findByText('חלב')
+
+    fireEvent.click(ring('חלב'))
+    await screen.findByRole('heading', { name: 'נשארו 2' })
+    await pause(SHORT_OF_SETTLE_MS)
+    fireEvent.touchStart(rowBody('קפה'))
+    await pause(SHORT_OF_SETTLE_MS)
+
+    expect(rowNames()).toEqual(['חלב', 'ביצים', 'קפה'])
+    await waitFor(() => expect(rowNames()).toEqual(['ביצים', 'קפה', 'חלב']), { timeout: SETTLED_WITHIN_MS })
+  }, SLOW_TEST_MS)
+
+  it('waits longer while the list scrolls', async () => {
+    await shopWith(['חלב', 'ביצים', 'קפה'])
+
+    renderAt('/tabs/list')
+    await screen.findByText('חלב')
+
+    fireEvent.click(ring('חלב'))
+    await screen.findByRole('heading', { name: 'נשארו 2' })
+    await pause(SHORT_OF_SETTLE_MS)
+    fireEvent(await ionElement('ion-content'), new CustomEvent('ionScroll'))
+    await pause(SHORT_OF_SETTLE_MS)
+
+    expect(rowNames()).toEqual(['חלב', 'ביצים', 'קפה'])
+    await waitFor(() => expect(rowNames()).toEqual(['ביצים', 'קפה', 'חלב']), { timeout: SETTLED_WITHIN_MS })
+  }, SLOW_TEST_MS)
+
+  it('holds the order after "לא היה" from a swipe too', async () => {
+    const [milk] = await shopWith(['חלב', 'ביצים', 'קפה'])
+
+    renderAt('/tabs/list')
+    await screen.findByText('חלב')
+    fireEvent.click(swipeOption('חלב', 'לא היה'))
+
+    await waitFor(async () => expect((await entryOf(milk)).state).toBe('missing'))
+    await screen.findByRole('heading', { name: 'נשארו 2' })
+    expect(rowNames()).toEqual(['חלב', 'ביצים', 'קפה'])
+    await waitFor(() => expect(rowNames()).toEqual(['ביצים', 'קפה', 'חלב']), { timeout: SETTLED_WITHIN_MS })
+  }, SLOW_TEST_MS)
 
   it('takes an item the shop did not have with one tap on its ring, and a second tap marks it "לא היה" again', async () => {
     const [milk] = await shopWith(['חלב', 'ביצים'])
@@ -101,13 +193,14 @@ describe('shopping from the list', () => {
     await waitFor(() => expect(ring('חלב')).toHaveAttribute('aria-pressed', 'true'))
     expect((await entryOf(milk)).state).toBe('taken')
 
+    await pause(PAST_DOUBLE_TAP_MS)
     fireEvent.click(ring('חלב'))
 
     await waitFor(() => expect(ring('חלב')).toHaveAttribute('aria-pressed', 'false'))
     expect((await entryOf(milk)).state).toBe('missing')
     expect(rowBody('חלב')).toHaveAccessibleDescription('לא היה')
     expect(screen.getByRole('button', { name: 'סיום' })).toBeVisible()
-  })
+  }, SLOW_TEST_MS)
 
   it('changes the amount and marks the item missing from the sheet the amount column opens', async () => {
     const [milk] = await shopWith(['חלב', 'ביצים'])

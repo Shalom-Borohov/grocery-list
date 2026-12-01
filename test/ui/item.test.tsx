@@ -18,6 +18,7 @@ import {
   modalDismissed,
   shownSheetName,
   toastMessages,
+  toastPlacements,
 } from '../helpers/overlays'
 import { cameraPhoto, PHOTO_URL, shrunkPhoto, stubObjectUrls } from '../helpers/photo'
 import { currentPath, renderAt } from '../helpers/renderAt'
@@ -194,6 +195,21 @@ describe('item page', () => {
     expect((await screen.findByText('כבר ברשימה')).closest('[role="status"]')).not.toBeNull()
     expect(screen.queryByRole('button', { name: 'הוספה לרשימה' })).not.toBeInTheDocument()
     expect(screen.queryByRole('button', { name: 'כבר ברשימה' })).not.toBeInTheDocument()
+  })
+
+  it('says it was added at the bottom, above the page footer, where a swipe clears it', async () => {
+    const itemId = await addTomatoes()
+
+    renderAt(`/tabs/items/item/${itemId}`)
+
+    const addButton = await screen.findByRole('button', { name: 'הוספה לרשימה' })
+    const footer = addButton.closest('ion-footer')
+
+    fireEvent.click(addButton)
+
+    await waitFor(() =>
+      expect(toastPlacements()).toEqual([{ position: 'bottom', positionAnchor: footer, swipeGesture: 'vertical' }]),
+    )
   })
 
   it('edits the name, the usual amount and the note in the edit sheet', async () => {

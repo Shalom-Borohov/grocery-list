@@ -80,3 +80,10 @@ export function answerAlert(text: string, button: string) {
 }
 
 export const toastMessages = () => Array.from(document.querySelectorAll('ion-toast'), (toast) => toast.message)
+
+export const toastPlacements = () =>
+  Array.from(document.querySelectorAll('ion-toast'), ({ position, positionAnchor, swipeGesture }) => ({
+    position,
+    positionAnchor,
+    swipeGesture,
+  }))
