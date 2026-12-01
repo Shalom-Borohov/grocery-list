@@ -6,6 +6,7 @@ import type {
   PackAmount,
   PackMeasure,
   SavedSet,
+  Shop,
   Trip,
   TripLine,
 } from '../../src/domain/types'
@@ -52,6 +53,11 @@ export const trip = (fields: Partial<Trip> & Pick<Trip, 'id' | 'finishedAt'>): T
 
 export const savedSet = (fields: Partial<SavedSet> & Pick<SavedSet, 'id' | 'name'>): SavedSet => ({
   entries: [],
+  createdAt: CREATED_AT,
+  ...fields,
+})
+
+export const shop = (fields: Partial<Shop> & Pick<Shop, 'id' | 'name'>): Shop => ({
   createdAt: CREATED_AT,
   ...fields,
 })

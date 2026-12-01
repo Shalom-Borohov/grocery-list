@@ -74,3 +74,17 @@
   font-size: 0.8125rem;
   font-weight: 400;
 }
+
+.shops-rail {
+  margin-top: 10px;
+}
+
+.section-heading + .shops-rail {
+  margin-top: 0;
+}
+
+.shops-rail .rail-card {
+  width: auto;
+  min-width: 132px;
+  max-width: 220px;
+}

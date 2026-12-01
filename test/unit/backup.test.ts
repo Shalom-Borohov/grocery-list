@@ -8,6 +8,7 @@ import { storedPhotoBytes } from '../../src/data/photosRepo'
 import { cachedPhotoUrl, storedPhotoUrl } from '../../src/data/photoUrls'
 import { allRecords } from '../../src/data/recordsContext'
 import { seedSet } from '../helpers/seed'
+import { createShop, updateShop } from '../../src/data/shopsRepo'
 import { finishShopping } from '../../src/data/tripsRepo'
 import { freezeDate } from '../helpers/clock'
 import { resetDb } from '../helpers/db'
@@ -37,6 +38,7 @@ async function seed() {
   await finishShopping({ total: 9.9, receipts: [RECEIPT] }, NOW + 1)
   await toggleTaken(await addToList(milk, NOW + 2), NOW + 3)
   await seedSet('בסיס', [tomatoes, milk], NOW)
+  await updateShop(await createShop('מחסני השוק', NOW), { note: 'לבוא ב-21:00, ריק' })
 }
 
 async function snapshotWithPhotos() {
@@ -58,7 +60,7 @@ describe('backup', () => {
   beforeEach(resetDb)
   stubObjectUrls()
 
-  it('survives a round trip through a zip: items, the list, trips, sets and every photo', async () => {
+  it('survives a round trip through a zip: items, the list, trips, sets, shops and every photo', async () => {
     await seed()
     const before = await snapshotWithPhotos()
     const archive = await exportedArchive()
@@ -126,14 +128,28 @@ describe('backup', () => {
     expect((await allRecords()).items).toEqual([milk])
   })
 
+  it('restores a backup made before shops, with no shops', async () => {
+    await createShop('שופרסל', NOW)
+
+    const beforeShopsBackup = { version: 1, exportedAt: NOW, items: [], listEntries: [], trips: [], sets: [] }
+
+    await restoreBackup(parseBackup(archiveOf(beforeShopsBackup)))
+
+    expect((await allRecords()).shops).toEqual([])
+  })
+
   it('replaces what is on the phone', async () => {
     await createItem('ישן', NOW)
     const archive = await exportedArchive()
 
     await createItem('חדש', NOW)
+    await createShop('שופרסל', NOW)
     await restoreBackup(parseBackup(archive))
 
-    expect((await allRecords()).items.map(({ name }) => name)).toEqual(['ישן'])
+    const restored = await allRecords()
+
+    expect(restored.items.map(({ name }) => name)).toEqual(['ישן'])
+    expect(restored.shops).toEqual([])
   })
 
   it('lets go of the shown photos of what it replaces', async () => {

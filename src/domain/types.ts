@@ -165,11 +165,21 @@ export const savedSetSchema = object({
 
 export type SavedSet = InferOutput<typeof savedSetSchema>
 
+export const shopSchema = object({
+  id: string(),
+  name: nameSchema,
+  note: optionalTextSchema,
+  createdAt: number(),
+})
+
+export type Shop = InferOutput<typeof shopSchema>
+
 export type Records = {
   items: Item[]
   entries: ListEntry[]
   trips: Trip[]
   sets: SavedSet[]
+  shops: Shop[]
 }
 
 const ARRAY_BUFFER_TAG = '[object ArrayBuffer]'

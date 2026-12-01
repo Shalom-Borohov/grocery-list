@@ -38,6 +38,7 @@ A private grocery list that learns from the owner's own trips. Notes apps and li
 - An item keeps a name, a note, one photo, a usual quantity, an optional verdict ("לקנות שוב" / "לא לקנות שוב") and the prices the owner chose to record.
 - The lessons the owner asked for: whether an item was good or bad, and how much to buy.
 - A finished trip keeps its taken items, its "לא היה" marks, and an optional total, receipt photos and note.
+- The shops the owner goes to, each with a free-text note (when to go, what's good there), sit on קניות. They're not tied to items, places or trips.
 - Prices are optional per item and never asked for while ticking. Spending is summed from trip totals, by month and year.
 - Items the owner usually buys and hasn't listed are offered first when adding.
 - Hebrew UI, full RTL. Brand names are often in English, so screens mix RTL and LTR text.

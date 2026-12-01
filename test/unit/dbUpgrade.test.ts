@@ -6,6 +6,8 @@ import { CREATED_AT, item } from '../helpers/records'
 
 const SHOPPING_MODE_VERSION = 1
 
+const BEFORE_SHOPS_VERSION = 2
+
 const SHOPPING_MODE_TABLES = {
   items: 'id',
   listEntries: 'id, itemId',
@@ -36,5 +38,25 @@ describe('opening a database from before shopping mode went', () => {
 
     expect(db.backendDB().objectStoreNames.contains('settings')).toBe(false)
     expect((await allRecords()).items).toEqual([MILK])
+    expect((await allRecords()).shops).toEqual([])
+  })
+})
+
+describe('opening a database from before shops', () => {
+  it('adds an empty shops table and keeps everything else', async () => {
+    const beforeShopsDb = new Dexie(db.name)
+    const { settings: _, ...beforeShopsTables } = SHOPPING_MODE_TABLES
+
+    beforeShopsDb.version(BEFORE_SHOPS_VERSION).stores(beforeShopsTables)
+    await beforeShopsDb.table('items').put(MILK)
+    beforeShopsDb.close()
+
+    await db.open()
+
+    const records = await allRecords()
+
+    expect(db.backendDB().objectStoreNames.contains('shops')).toBe(true)
+    expect(records.items).toEqual([MILK])
+    expect(records.shops).toEqual([])
   })
 })

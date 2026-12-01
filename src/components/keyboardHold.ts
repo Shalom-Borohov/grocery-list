@@ -47,10 +47,10 @@ export function holdKeyboard() {
   holder.focus({ preventScroll: true })
 }
 
-export function handKeyboardTo(input: HTMLInputElement | null) {
+export function handKeyboardTo(field: HTMLInputElement | HTMLTextAreaElement | null) {
   const typedWhileHolding = holder?.value
 
-  input?.focus({ preventScroll: true })
+  field?.focus({ preventScroll: true })
   releaseHolder()
 
   return typedWhileHolding

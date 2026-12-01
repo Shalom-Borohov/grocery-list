@@ -1,5 +1,5 @@
 import Dexie, { type EntityTable } from 'dexie'
-import type { Item, ListEntry, SavedSet, StoredPhoto, Trip } from '../domain/types'
+import type { Item, ListEntry, SavedSet, Shop, StoredPhoto, Trip } from '../domain/types'
 
 const DB_NAME = 'grocery-list'
 
@@ -10,6 +10,7 @@ class GroceryListDb extends Dexie {
   declare sets: EntityTable<SavedSet, 'id'>
   declare photos: EntityTable<StoredPhoto, 'id'>
   declare thumbnails: EntityTable<StoredPhoto, 'id'>
+  declare shops: EntityTable<Shop, 'id'>
 
   constructor() {
     super(DB_NAME)
@@ -23,9 +24,10 @@ class GroceryListDb extends Dexie {
       thumbnails: 'id',
     })
     this.version(2).stores({ settings: null })
+    this.version(3).stores({ shops: 'id' })
   }
 }
 
 export const db = new GroceryListDb()
 
-export const allTables = () => [db.items, db.listEntries, db.trips, db.sets, db.photos, db.thumbnails]
+export const allTables = () => [db.items, db.listEntries, db.trips, db.sets, db.photos, db.thumbnails, db.shops]
