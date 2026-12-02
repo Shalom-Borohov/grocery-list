@@ -1,4 +1,5 @@
 import { IonContent, useIonRouter } from '@ionic/react'
+import { ItemName } from '../../components/ItemName'
 import { PriceField } from '../../components/PriceField'
 import { SheetHeader } from '../../components/SheetHeader'
 import { SheetModal } from '../../components/SheetModal'
@@ -53,7 +54,7 @@ function LineForm({ tripId, line, onClose }: LineFormProps) {
 
   return (
     <>
-      <SheetHeader title={lineName(line)} end={{ text: COMMON_COPY.done, onTap: onClose }} />
+      <SheetHeader title={<ItemName name={item?.name ?? tripLine.name} size={item?.size} />} end={{ text: COMMON_COPY.done, onTap: onClose }} />
       <IonContent>
         <div className="sheet-body">
           {tripLine.state === 'taken' && (

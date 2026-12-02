@@ -33,6 +33,54 @@
   font-size: 2.75rem;
 }
 
+.amount-numeral.is-length-3 {
+  font-size: min(1.625rem, 26px);
+}
+
+.amount-numeral.is-length-4 {
+  font-size: 21px;
+}
+
+.amount-numeral.is-length-5 {
+  font-size: 16px;
+}
+
+.amount-numeral.is-length-6,
+.amount-numeral.is-length-7 {
+  font-size: 13px;
+}
+
+.amount-numeral.is-length-8,
+.amount-numeral.is-length-9 {
+  font-size: 10px;
+}
+
+.amount-numeral.is-large.is-length-2 {
+  font-size: min(2.75rem, 44px);
+}
+
+.amount-numeral.is-large.is-length-3 {
+  font-size: 28px;
+}
+
+.amount-numeral.is-large.is-length-4 {
+  font-size: 24px;
+}
+
+.amount-numeral.is-large.is-length-5 {
+  font-size: 19px;
+}
+
+.amount-numeral.is-large.is-length-6,
+.amount-numeral.is-large.is-length-7 {
+  font-size: 15px;
+}
+
+.amount-numeral.is-large.is-length-8,
+.amount-numeral.is-large.is-length-9 {
+  font-size: 11px;
+}
+
 .amount-unit {
   margin-top: 2px;
   color: var(--app-ink-soft);
@@ -92,10 +140,18 @@
 }
 
 .label-row-secondary {
+  display: flex;
+  min-width: 0;
   margin-top: 2px;
   overflow: hidden;
   color: var(--app-ink-soft);
   font-size: 0.8125rem;
+  white-space: pre;
+}
+
+.label-row-secondary > :last-child {
+  min-width: 0;
+  overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
 }

@@ -24,8 +24,8 @@ export function SetView({ savedSet, items }: SetViewProps) {
 
   return (
     <div className="set-page">
-      <h1 id={headingId} className="page-title" dir="auto">
-        {savedSet.name}
+      <h1 id={headingId} className="page-title">
+        <span dir="auto">{savedSet.name}</span>
       </h1>
       <ul className="label-list set-rows" aria-labelledby={headingId}>
         {rows.map(({ item, setEntry }) => (

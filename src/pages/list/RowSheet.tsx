@@ -1,6 +1,7 @@
 import { IonContent, useIonRouter } from '@ionic/react'
 import { AddableNote } from '../../components/AddableNote'
 import { AmountField } from '../../components/AmountField'
+import { ItemName } from '../../components/ItemName'
 import { PhotoSection } from '../../components/PhotoSection'
 import { PlaceField } from '../../components/PlaceField'
 import { PriceField } from '../../components/PriceField'
@@ -55,7 +56,7 @@ function RowSheetContent({ row: { entry, item }, trips, places, onClose }: RowSh
   return (
     <>
       <SheetHeader
-        title={itemLabel(item)}
+        title={<ItemName name={item.name} size={item.size} />}
         titleEdit={{ label: LIST_COPY.editNameOf(itemLabel(item)), onTap: () => editName({ entry, item }) }}
         end={{ text: COMMON_COPY.close, onTap: onClose }}
       />
