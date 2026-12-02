@@ -19,11 +19,11 @@ THESIS: Every item is a shelf label: a white card with the amount to take set bi
 
 OWN-WORLD: Cool grey shelf ground #e9ecef; white label cards #ffffff at 14px radius with one soft shadow; ink #14161a for text, outlines and the round add button; sale-tag yellow #ffd21f as the only accent (the count block, a filled tick, the active tab marker), always with ink on it; #b3261e only for the words "לא לקנות שוב" and "לא היה". Rubik throughout, weight 800 for numerals and titles. No paper texture, price-tag costume, patterns or dashed lines; navigation and controls stay standard iOS.
 
-STORY: The owner sees how many items are left, runs an eye down one column of amounts, reads the note under a name at the shelf, taps once, and the label greys out and sinks.
+STORY: The owner sees how many items are left, runs an eye down one column of amounts, reads the note under a name at the shelf, taps once, and the label greys out in place and sinks once the list is still.
 
 FIRST VIEWPORT: 20px status strip on the grey ground; a 96px header with a 72px yellow block holding the items-left numeral at 46px, "נשארו" at 28px beside it and "12 בעגלה · 1 לא היה" under it, then a "סיום" outline pill and a round ink add button; a column of 60px label rows with 8px gaps, each with a fixed 58px amount column (26px numeral, stepping down for amounts over three characters per spec 143, unit under it), the name at 17px, one 13px line of note or verdict, a 28px tick ring and, at the row's end, a 40px photo square (a camera on grey when there's no photo) that opens the row's sheet (spec 85); a four-tab bar (רשימה, קניות, מצרכים, הגדרות) with a small yellow bar over the active tab.
 
-Signature interaction: one tap on a label's ring takes the item (the rest of a list row opens its sheet); the label turns grey, its name is struck through, its ring fills yellow with a tick, and it sinks under the waiting ones. Motion: the sink is a single 200ms slide, and a plain swap under reduce-motion.
+Signature interaction: one tap on a label's ring takes the item (the rest of a list row opens its sheet); the label turns grey, its name is struck through, its ring fills yellow with a tick, and once the list has been still for 1.5s it sinks under the waiting ones. Motion: the ring shrinks to 0.96 while pressed; at the settle every row glides to its new place in 250ms, and it is a plain swap under reduce-motion.
 
 Raises carried from the declined hand: the amount keeps one fixed column on every row; taken is struck through and ticked, not only dimmed; one big numeral per screen and everything else one size; "לא היה" is a word on the row and the row stays in the trip's record; an item's prices by date share one fixed scale.
 

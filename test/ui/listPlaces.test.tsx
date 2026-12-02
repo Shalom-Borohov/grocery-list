@@ -12,6 +12,9 @@ const listInPlace = async (name: string, place?: string) => addToList(await crea
 
 const placeChips = () => screen.findByRole('group', { name: 'מקום' })
 
+const rowNames = () =>
+  Array.from(document.querySelectorAll('.label-list .label-row-name'), (element) => element.textContent)
+
 describe('the list split by place', () => {
   beforeEach(resetDb)
 
@@ -72,6 +75,20 @@ describe('the list split by place', () => {
     expect(trips[0].lines.map(({ name }) => name)).toEqual(['עגבניות'])
     expect(entries.find(({ id }) => id === milk)?.state).toBe('taken')
     expect(entries.some(({ id }) => id === tomatoes)).toBe(false)
+  })
+
+  it('settles the list at once when another place is chosen during a hold', async () => {
+    await addToList(await createItem('לחם', NOW), NOW)
+    await addToList(await createItem('חלב', NOW, 'סופר'), NOW + 1)
+    await addToList(await createItem('גבינה', NOW, 'סופר'), NOW + 2)
+
+    renderAt('/tabs/list')
+    fireEvent.click(await screen.findByRole('button', { name: 'נלקח: לחם' }))
+    await screen.findByRole('heading', { name: 'נשארו 2' })
+    fireEvent.click(within(await placeChips()).getByRole('button', { name: 'סופר' }))
+
+    await waitFor(() => expect(screen.getByRole('button', { name: 'סופר' })).toHaveAttribute('aria-pressed', 'true'))
+    expect(rowNames()).toEqual(['חלב', 'גבינה', 'לחם'])
   })
 
   it('remembers the chosen place the next time the list opens', async () => {

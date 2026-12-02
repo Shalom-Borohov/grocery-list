@@ -1,4 +1,5 @@
 import { useIonToast } from '@ionic/react'
+import { bottomToastAnchor } from './toastAnchor'
 
 const TOAST_DURATION_MS = 2500
 
@@ -8,6 +9,14 @@ export function useMessageToast() {
   return async (message: string) => {
     await dismissToast()
 
-    return presentToast({ message, duration: TOAST_DURATION_MS, position: 'top' })
+    const anchor = bottomToastAnchor()
+
+    return presentToast({
+      message,
+      duration: TOAST_DURATION_MS,
+      position: anchor ? 'bottom' : 'top',
+      positionAnchor: anchor,
+      swipeGesture: 'vertical',
+    })
   }
 }
