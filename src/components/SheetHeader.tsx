@@ -1,4 +1,5 @@
 import { IonButtons, IonHeader, IonTitle, IonToolbar } from '@ionic/react'
+import type { ReactNode } from 'react'
 import { PencilIcon } from './icons'
 
 type SheetAction = {
@@ -12,7 +13,7 @@ type TitleEdit = {
 }
 
 type SheetHeaderProps = {
-  title: string
+  title: ReactNode
   titleEdit?: TitleEdit
   start?: SheetAction
   end?: SheetAction
@@ -26,7 +27,7 @@ function SheetActionButton({ text, onTap }: SheetAction) {
   )
 }
 
-function EditableTitle({ title, label, onTap }: TitleEdit & { title: string }) {
+function EditableTitle({ title, label, onTap }: TitleEdit & { title: ReactNode }) {
   return (
     <button type="button" className="sheet-title-button" aria-label={label} onClick={onTap}>
       <span className="sheet-title-text">{title}</span>

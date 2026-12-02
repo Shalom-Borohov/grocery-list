@@ -2,7 +2,6 @@ import { COMMON_COPY } from '../../../copy/common'
 import { canPour } from '../../../domain/pourSet'
 import { setsInOrder } from '../../../domain/setEntries'
 import type { SavedSet } from '../../../domain/types'
-import { PICKER_COPY } from './copy'
 
 type SetButtonsProps = {
   sets: SavedSet[]
@@ -22,7 +21,9 @@ export function SetButtons({ sets, onPour }: SetButtonsProps) {
             disabled={!canPour(savedSet)}
             onClick={() => onPour(savedSet.id)}
           >
-            {PICKER_COPY.setButton(savedSet.name, savedSet.entries.length)}
+            <span dir="auto">{savedSet.name}</span>
+            {COMMON_COPY.separator}
+            {savedSet.entries.length}
           </button>
         ))}
       </div>

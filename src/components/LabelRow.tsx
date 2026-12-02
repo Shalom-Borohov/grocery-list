@@ -45,7 +45,7 @@ export function AmountColumn({ numeral, unitLabel, spoken, size }: AmountColumnP
   return (
     <>
       {isReadAsSpoken && <span className="visually-hidden">{spoken}</span>}
-      <span className={NUMERAL_CLASSES[size]} aria-hidden={isReadAsSpoken || undefined}>
+      <span className={`${NUMERAL_CLASSES[size]} is-length-${numeral.length}`} aria-hidden={isReadAsSpoken || undefined}>
         {numeral}
       </span>
       {unitLabel && (
@@ -89,12 +89,16 @@ export function LabelRow(props: LabelRowProps) {
   const body = (
     <>
       <span className="label-row-text">
-        <span id={nameId} className="label-row-name" dir="auto">
-          <span className="label-row-name-text">{name}</span>
+        <span id={nameId} className="label-row-name">
+          <span className="label-row-name-text" dir="auto">
+            {name}
+          </span>
           {size && (
             <>
               {COMMON_COPY.separator}
-              <span className="label-row-size">{size}</span>
+              <span className="label-row-size" dir="auto">
+                {size}
+              </span>
             </>
           )}
         </span>

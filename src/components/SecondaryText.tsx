@@ -11,7 +11,7 @@ export function SecondaryText({ line }: { line: SecondaryLine | undefined }) {
     case 'missing':
       return <span className="warning-word">{COMMON_COPY.missing}</span>
     case 'missedLastTrip':
-      return <>{COMMON_COPY.missedLastTrip}</>
+      return <span>{COMMON_COPY.missedLastTrip}</span>
     case 'never':
       return <span className="warning-word">{COMMON_COPY.neverAgain}</span>
     case 'again':

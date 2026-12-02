@@ -1,4 +1,5 @@
 import { IonContent } from '@ionic/react'
+import type { ReactNode } from 'react'
 import { COMMON_COPY } from '../copy/common'
 import { usePhotoUrl } from '../photo/usePhotoUrl'
 import './PhotoViewer.css'
@@ -8,6 +9,7 @@ import { SheetModal } from './SheetModal'
 export type ShownPhoto = {
   photoId: string
   title: string
+  heading?: ReactNode
   alt: string
 }
 
@@ -29,7 +31,7 @@ export function PhotoViewer({ photo, onClose }: PhotoViewerProps) {
     <SheetModal name={photo?.title} isOpen={photo !== undefined} onDidDismiss={onClose}>
       {photo && (
         <>
-          <SheetHeader title={photo.title} end={{ text: COMMON_COPY.close, onTap: onClose }} />
+          <SheetHeader title={photo.heading ?? photo.title} end={{ text: COMMON_COPY.close, onTap: onClose }} />
           <IonContent>
             <FullPhoto photoId={photo.photoId} alt={photo.alt} className="full-photo" />
           </IonContent>

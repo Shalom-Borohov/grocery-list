@@ -1,5 +1,6 @@
 import { IonContent } from '@ionic/react'
 import { AmountField } from '../../components/AmountField'
+import { ItemName } from '../../components/ItemName'
 import { SheetHeader } from '../../components/SheetHeader'
 import { SheetModal } from '../../components/SheetModal'
 import { COMMON_COPY } from '../../copy/common'
@@ -25,7 +26,7 @@ export function SetEntrySheet({ row, entries, onChange, onClose }: SetEntrySheet
     <SheetModal name={row && itemLabel(row.item)} isOpen={row !== undefined} onDidDismiss={onClose}>
       {row && (
         <>
-          <SheetHeader title={itemLabel(row.item)} end={{ text: COMMON_COPY.close, onTap: onClose }} />
+          <SheetHeader title={<ItemName name={row.item.name} size={row.item.size} />} end={{ text: COMMON_COPY.close, onTap: onClose }} />
           <IonContent>
             <div className="sheet-body">
               <AmountField

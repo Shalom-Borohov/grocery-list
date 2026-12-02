@@ -213,7 +213,7 @@ A cool, near-neutral shelf palette with one loud retail yellow and one red reser
 ### Hierarchy
 - **Display** (800, 2.875rem, line-height 1): the one big numeral per screen: items left in the shop tile; the spending total and the item page amount use the 2.75rem step of the same role.
 - **Headline** (800, 1.75rem, 1.15): page titles and the "נשארו" title.
-- **Numeral** (800, 1.625rem, 1): the amount in each label's column, the stepper value, the item name on its page.
+- **Numeral** (800, 1.625rem, 1): the amount in each label's column, the stepper value, the item name on its page. An amount longer than three characters steps down by length to fit its column, in fixed px (spec 143); so does the item page amount from three characters.
 - **Title** (800, 1.375rem, 1.1): sheet titles (the add picker) and saved-set card names. Trip totals and line prices use 800 at 1–1.0625rem.
 - **Body Strong** (500, 1.0625rem): the item name on a label row; sheet actions.
 - **Body** (400, 1rem): fields, notes, buttons (buttons at 500).
@@ -249,7 +249,7 @@ Everything is rounded; nothing is square or edge to edge. Label rows and control
 ## Components
 
 ### Label Row (signature)
-The shelf label. A white 14px card, min 60px, with a fixed amount column (numeral at 1.625rem/800, unit as a caption beneath, 1px divider on its inline-end side), then the name (body strong, one line) and one secondary line (label size): the note, or the verdict as a word ("לקנות שוב" in ink 500, "לא לקנות שוב" in warning red 500), or "לא היה" in red. An optional 40px photo and a trailing slot (tick ring, chevron, or price) follow. The whole row is the tap target, except on the list (below).
+The shelf label. A white 14px card, min 60px, with a fixed amount column (numeral at 1.625rem/800, smaller for long amounts per spec 143, unit as a caption beneath, 1px divider on its inline-end side), then the name (body strong, one line) and one secondary line (label size): the note, or the verdict as a word ("לקנות שוב" in ink 500, "לא לקנות שוב" in warning red 500), or "לא היה" in red. An optional 40px photo and a trailing slot (tick ring, chevron, or price) follow. The whole row is the tap target, except on the list (below).
 - **Taken:** taken grey ground, no shadow, taken text, name struck through, tick ring filled yellow with an ink tick; it sinks below waiting rows with a single 200ms ease-out slide (12px, from 0.6 opacity), a plain swap under reduced motion.
 - **Swipe:** the row sits in an end-side swipe; every swipe action also has a tap path.
 - **On the list:** the row opens its sheet, and the tick ring is its own target: the 28px ring centred in a 48px-wide tap area as tall as the row, the only place that takes the item. The photo leaves the body and becomes a square at the row's end, after the ring: the 40px photo, or a 40px ground tile with a 20px soft-ink camera. It opens the row's sheet too, and dims with a taken row.
