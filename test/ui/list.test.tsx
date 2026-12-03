@@ -6,7 +6,7 @@ import { allRecords } from '../../src/data/recordsContext'
 import { PAST_DOUBLE_TAP_MS, pause, SLOW_TEST_MS } from '../helpers/clock'
 import { resetDb } from '../helpers/db'
 import { expectElementsInOrder, sheetOf, swipeOption } from '../helpers/ionic'
-import { modalDismissed } from '../helpers/overlays'
+import { modalDismissed, SHOWN_MODAL } from '../helpers/overlays'
 import { fakeShrunkPhoto, PHOTO_URL, stubObjectUrls } from '../helpers/photo'
 import { amount, measuredPackOf, packOf } from '../helpers/records'
 import { currentPath, renderAt } from '../helpers/renderAt'
@@ -15,7 +15,7 @@ const NOW = 1_700_000_000_000
 
 stubObjectUrls()
 
-const openSheetTitle = () => document.querySelector('ion-modal.show-modal ion-title')
+const openSheetTitle = () => document.querySelector(`${SHOWN_MODAL} ion-title`)
 
 async function openMilkSheetBesideEggs() {
   await addToList(await createItem('חלב', NOW), NOW)
