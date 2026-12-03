@@ -53,8 +53,10 @@ export const modalShown = () => overlayEvent('ionModalDidPresent')
 
 export const modalDismissed = () => overlayEvent('ionModalDidDismiss')
 
+export const SHOWN_MODAL = 'ion-modal:not(.overlay-hidden)'
+
 export const shownSheetName = () =>
-  document.querySelector('ion-modal.show-modal')?.shadowRoot?.querySelector('[role="dialog"]')?.getAttribute('aria-label')
+  document.querySelector(SHOWN_MODAL)?.shadowRoot?.querySelector('[role="dialog"]')?.getAttribute('aria-label')
 
 export const alertHeader = () => last('ion-alert .alert-title').textContent
 

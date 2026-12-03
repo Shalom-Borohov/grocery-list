@@ -103,6 +103,19 @@ describe('a page that cannot draw', () => {
     expect(screen.getByText('הפעולה לא הצליחה').closest('[role="status"]')).not.toBeNull()
   })
 
+  it('says the backup is ready under its button and above reloading', async () => {
+    stubShare(expiredTap)
+
+    await openOnBadItem()
+    tapExport()
+
+    const ready = await screen.findByText('הגיבוי מוכן לשיתוף.')
+    const isAfter = (earlier: Node, later: Node) => Boolean(earlier.compareDocumentPosition(later) & Node.DOCUMENT_POSITION_FOLLOWING)
+
+    expect(isAfter(screen.getByRole('button', { name: 'שיתוף' }), ready)).toBe(true)
+    expect(isAfter(ready, screen.getByRole('button', { name: RELOAD_BUTTON }))).toBe(true)
+  })
+
   it('never changes what is stored', async () => {
     const share = stubShare()
     await seedWithBadItem()

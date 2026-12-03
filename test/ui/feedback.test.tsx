@@ -116,4 +116,20 @@ describe('feedback', () => {
 
     expect(await screen.findByText(/הדיווח ארוך מדי לקישור/)).toBeVisible()
   })
+
+  it('says to tap again under the button, and keeps what to know before tapping above it', async () => {
+    stubOpenWindow()
+
+    await openReport()
+    describeReport('כתבתי דיווח ארוך מאוד '.repeat(200))
+    fireEvent.click(openInGitHub())
+
+    const opened = await screen.findByText(OPENED_NOTE)
+    const isAfter = (earlier: Node, later: Node) => Boolean(earlier.compareDocumentPosition(later) & Node.DOCUMENT_POSITION_FOLLOWING)
+
+    expect(isAfter(openInGitHub(), opened)).toBe(true)
+    expect(isAfter(screen.getByText(/הדיווח ארוך מדי לקישור/), openInGitHub())).toBe(true)
+    expect(isAfter(screen.getByText(/הדיווח נפתח ב-GitHub, עם פרטי המכשיר/), openInGitHub())).toBe(true)
+    expect(opened.closest('[role="status"]')).not.toBeNull()
+  })
 })

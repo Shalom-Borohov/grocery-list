@@ -39,7 +39,6 @@
 
 .trip-add-note {
   align-self: flex-start;
-  background: var(--app-ground);
 }
 
 .trip-receipts .receipt-strip {

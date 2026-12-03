@@ -4,7 +4,7 @@ import { setItemPhoto } from '../../src/data/itemsRepo'
 import { addToList, toggleMissing } from '../../src/data/listRepo'
 import { finishShopping } from '../../src/data/tripsRepo'
 import { resetDb } from '../helpers/db'
-import { modalShown, shownSheetName } from '../helpers/overlays'
+import { modalShown, SHOWN_MODAL, shownSheetName } from '../helpers/overlays'
 import { shrunkPhoto, stubObjectUrls } from '../helpers/photo'
 import { renderPicker } from '../helpers/picker'
 import { amount, CREATED_AT } from '../helpers/records'
@@ -71,7 +71,7 @@ describe('an English name keeps the Hebrew edge', () => {
     await shown
 
     const titleName = (await screen.findAllByText(ENGLISH_NAME)).find((element) =>
-      element.closest('ion-modal.show-modal ion-title'),
+      element.closest(`${SHOWN_MODAL} ion-title`),
     )
 
     expect(shownSheetName()).toBe(ENGLISH_LABEL)
