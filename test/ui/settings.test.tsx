@@ -8,7 +8,7 @@ import { freezeDate } from '../helpers/clock'
 import { resetDb } from '../helpers/db'
 import { shrunkPhoto } from '../helpers/photo'
 import { renderAt } from '../helpers/renderAt'
-import { removeShare, stubShare } from '../helpers/share'
+import { expiredTap, removeShare, stubShare } from '../helpers/share'
 
 const NOW = 1_700_000_000_000
 
@@ -30,7 +30,13 @@ describe('settings', () => {
     expect(await screen.findByText('2 מצרכים · קנייה אחת · 2 תמונות')).toBeVisible()
     expect(screen.getByRole('heading', { level: 1, name: 'הגדרות' })).toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'ייצוא גיבוי' })).toBeVisible()
-    expect(screen.getByText(/^גרסה 0\.22\.1/)).toBeInTheDocument()
+    expect(screen.getByText(/^גרסה 0\.22\.2/)).toBeInTheDocument()
+  })
+
+  it('says only that the data stays on this phone and asks for a backup now and then', async () => {
+    renderAt('/tabs/settings')
+
+    expect(await screen.findByText('הנתונים שמורים רק בטלפון הזה, אז כדאי לייצא גיבוי מדי פעם.')).toBeVisible()
   })
 
   describe('the last backup', () => {
@@ -62,6 +68,20 @@ describe('settings', () => {
       await waitFor(() => expect(share).toHaveBeenCalledOnce())
       expect(await screen.findByText('גיבוי אחרון: 29.11.2026, 10:00')).toBeVisible()
       expect(readLastBackup()).toBe(TODAY)
+    })
+
+    it('keeps the button in place for the second tap and says the backup is ready under it', async () => {
+      stubShare(expiredTap)
+      renderAt('/tabs/settings')
+      const exportButton = await screen.findByRole('button', { name: 'ייצוא גיבוי' })
+
+      fireEvent.click(exportButton)
+
+      const ready = await screen.findByText('הגיבוי מוכן לשיתוף.')
+      const shareButton = screen.getByRole('button', { name: 'שיתוף' })
+
+      expect(shareButton).toBe(exportButton)
+      expect(shareButton.compareDocumentPosition(ready) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
     })
   })
 })

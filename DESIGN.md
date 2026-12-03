@@ -185,22 +185,22 @@ A cool, near-neutral shelf palette with one loud retail yellow and one red reser
 - **Sale-Tag Yellow** (sale-yellow): the only accent. The items-left tile, the spending total block, a filled tick ring, the selected choice chip, the primary button, the newest price bar and the active-tab marker. Ink always sits on it, never white.
 
 ### Neutral
-- **Shelf Grey** (shelf-grey): the ground of every screen, toolbar and sheet; also the inset ground for notes and stepper buttons inside a white card.
-- **Label White** (label-white): label rows, panels, fields, quiet buttons and the tab bar.
+- **Shelf Grey** (shelf-grey): the ground of every screen, toolbar and sheet; also the inset ground for notes, stepper buttons and quiet buttons inside a white card.
+- **Label White** (label-white): label rows, panels, fields, quiet buttons on the grey ground and the tab bar.
 - **Shelf Ink** (ink): text, outlines (outline pill, tick ring), the round add button, price bars and the focus ring.
 - **Soft Ink** (ink-soft): secondary lines, units, section headings, placeholders, inactive tabs.
 - **Taken Grey** (taken-grey) with **Taken Text** (taken-text) and **Taken Divider** (taken-divider): the taken label, the segmented control track and empty price tracks.
 - **Divider** (divider): the amount column rule and the tab bar's top border.
 
 ### Tertiary
-- **Warning Red** (warning-red): the words "לא לקנות שוב" and "לא היה", field errors, and the destructive text button. Never a fill.
+- **Warning Red** (warning-red): the words "לא לקנות שוב" and "לא היה", field errors, and the destructive text button. Never a fill, except the destructive swipe action ("הסרה"), which keeps a warning-red fill with white text, as iPhone swipe deletes do.
 
 ### Named Rules
 **The Ink-On-Yellow Rule.** Anything yellow carries ink (#14161a) text or strokes; yellow never carries white and never appears as text colour.
 
 **The One Accent Rule.** Yellow marks either the one number that matters on the screen or a done/selected state. It is not used for decoration, headings or borders.
 
-**The Red Is A Word Rule.** Warning red is text only: a verdict, a "לא היה" mark, an error or a destructive action label. No red fills, badges or borders.
+**The Red Is A Word Rule.** Warning red is text only: a verdict, a "לא היה" mark, an error or a destructive action label. No red fills, badges or borders, except the destructive swipe action ("הסרה"), which keeps a warning-red fill with white text, as iPhone swipe deletes do.
 
 ## Typography
 
@@ -263,7 +263,7 @@ The shelf label. A white 14px card, min 60px, with a fixed amount column (numera
 ### Buttons
 - **Primary:** sale yellow, ink text 1rem/500, 16px radius, 50px tall, 22px side padding; full-width in footers ("להוסיף לרשימה").
 - **Outline:** 2px ink stroke pill, 44px, for a secondary action next to the primary one ("סיום").
-- **Quiet:** white 14px block, 44px, for neutral actions on the grey ground.
+- **Quiet:** white 14px block, 44px, for neutral actions on the grey ground; inside a white panel it takes the shelf grey.
 - **Round:** 44px ink circle with a white solid plus; the add button.
 - **Danger:** text-only warning red, 48px, centred under content.
 - **Press:** all buttons and links dim to 0.65 opacity on press (120ms ease-out); disabled at 0.35–0.45.
@@ -282,11 +282,14 @@ The shelf label. A white 14px card, min 60px, with a fixed amount column (numera
 ### Inputs / Fields
 - **Style:** white, no border, 14px radius, 48px tall, 14px side padding, 1rem text, soft-ink placeholder. Inside a white card the field takes the shelf grey instead. Labels sit above at 0.875rem soft ink; errors below at 0.8125rem warning red. Prices are LTR with a ₪ prefix inside the box.
 - **Search:** same block with a solid magnifier, 48px.
-- **Stepper:** white 14px track holding two 44px grey 12px-radius buttons and a 1.625rem/800 value.
+- **Stepper:** white 16px track with 4px padding holding two 44px grey 12px-radius buttons with solid − and + icons, and a 1.625rem/800 value.
 - **Focus:** a 2px ink outline, 2px offset (0 for the search block).
 
 ### Navigation
 Standard Ionic iOS: grey toolbars with no border, ink back button, sheets on the grey ground. The tab bar is white with a 1px divider top border, four tabs (רשימה, קניות, מצרכים, הגדרות) with solid 26px icons; inactive tabs soft ink, the selected tab ink with a 24×4px yellow bar above its icon.
+
+### Receipt Strip
+A sideways strip of 72×96px receipt thumbnails. The remove × is a 20px ink badge centred on the thumbnail's top corner, its 44px tap area mostly off the photo; thumbnails sit 24px apart so no two tap areas meet.
 
 ### Price Bars
 One row per recorded price: date (soft ink, 0.875rem), a 10px rounded track on one fixed scale for the item, an ink bar, and the price (0.9375rem, 500). The newest price is a yellow bar with a 1.5px ink stroke.
@@ -303,7 +306,7 @@ One row per recorded price: date (soft ink, 0.875rem), a 10px rounded track on o
 
 ### Don't:
 - **Don't** put white text on yellow, or use yellow for headings, borders or decoration.
-- **Don't** use warning red as a fill, badge or border.
+- **Don't** use warning red as a fill, badge or border, except the destructive swipe action ("הסרה"), which keeps a warning-red fill with white text, as iPhone swipe deletes do.
 - **Don't** add paper texture, price-tag costume, patterns, dotted or dashed lines, or ornamental bands.
 - **Don't** let a row wrap to a second secondary line; truncate and move the long text to the item page.
 - **Don't** use font weights other than 400, 500 and 800.

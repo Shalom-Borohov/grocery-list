@@ -44,12 +44,14 @@
 }
 
 .settings-ready {
-  display: flex;
-  flex-direction: column;
-  gap: var(--app-stack-gap);
+  margin: 0;
   color: var(--app-ink-soft);
   font-size: 0.875rem;
   text-align: center;
+}
+
+.settings-ready:empty {
+  margin-top: calc(var(--settings-tile-gap) * -1);
 }
 
 .settings-version {

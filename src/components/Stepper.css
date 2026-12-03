@@ -3,18 +3,17 @@
   align-items: center;
   justify-content: space-between;
   padding: 4px;
-  border-radius: var(--app-radius-control);
+  border-radius: var(--app-radius-button);
   background: var(--app-card);
 }
 
 .stepper-step {
+  display: grid;
+  place-items: center;
   width: var(--app-tap);
   height: var(--app-tap);
   border-radius: 12px;
   background: var(--app-ground);
-  font-size: 1.5rem;
-  font-weight: 500;
-  line-height: 1;
 }
 
 .stepper-step:disabled {

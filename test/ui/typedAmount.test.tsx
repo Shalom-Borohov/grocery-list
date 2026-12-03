@@ -67,6 +67,18 @@ describe('typing an amount', () => {
     expect(await fieldIn('כמות')).toHaveValue('350')
   })
 
+  it('draws its less and more steps as icons rather than typed signs', async () => {
+    await openRowSheet('גבינה', amount(100, 'gram'))
+    await fieldIn('כמות')
+
+    for (const name of ['פחות', 'יותר']) {
+      const step = screen.getByRole('button', { name })
+
+      expect(step).toHaveTextContent(/^$/)
+      expect(step.querySelector('svg')).not.toBeNull()
+    }
+  })
+
   it('takes a fraction in ק״ג typed with a comma, and shows it with a point once the field is left', async () => {
     const apples = await openRowSheet('תפוחים', amount(1, 'kilogram'))
     const field = await fieldIn('כמות')

@@ -43,20 +43,17 @@ export function BackupTile() {
       <p className="quiet-text settings-note">{SETTINGS_COPY.storageNote}</p>
       <BackupCounts />
       <LastBackupLine />
-      {fileAwaitingTap ? (
-        <div className="settings-ready" role="status">
-          <span>{COMMON_COPY.backupReady}</span>
-          <button type="button" className="primary-button settings-action" onClick={() => void shareAgain(fileAwaitingTap)}>
-            <ShareIcon />
-            {COMMON_COPY.share}
-          </button>
-        </div>
-      ) : (
-        <button type="button" className="primary-button settings-action" onClick={() => void exportData()}>
-          <ShareIcon />
-          {COMMON_COPY.exportBackup}
-        </button>
-      )}
+      <button
+        type="button"
+        className="primary-button settings-action"
+        onClick={() => void (fileAwaitingTap ? shareAgain(fileAwaitingTap) : exportData())}
+      >
+        <ShareIcon />
+        {fileAwaitingTap ? COMMON_COPY.share : COMMON_COPY.exportBackup}
+      </button>
+      <p className="settings-ready" role="status">
+        {fileAwaitingTap && COMMON_COPY.backupReady}
+      </p>
       <button type="button" className="quiet-button settings-action" onClick={() => fileInput.current?.click()}>
         <ImportIcon />
         {SETTINGS_COPY.restoreBackup}

@@ -215,6 +215,10 @@ ion-modal {
   font-weight: 500;
 }
 
+.panel .quiet-button {
+  background: var(--app-ground);
+}
+
 .danger-button {
   min-height: 48px;
   padding: 0 22px;

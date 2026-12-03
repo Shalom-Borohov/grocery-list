@@ -5,10 +5,13 @@
 }
 
 .receipt-thumbnails {
+  --receipt-remove-overhang: calc(var(--app-tap) / 2);
+
   display: flex;
-  gap: 10px;
-  margin: 0;
-  padding: 2px 0 4px;
+  gap: calc(var(--receipt-remove-overhang) + 2px);
+  margin: calc(var(--app-stack-gap) * -1) 0 0;
+  padding-block: var(--receipt-remove-overhang) 4px;
+  padding-inline: 0 var(--receipt-remove-overhang);
   overflow-x: auto;
   list-style: none;
   scrollbar-width: none;
@@ -37,8 +40,8 @@
 
 .receipt-remove {
   position: absolute;
-  top: -6px;
-  inset-inline-end: -6px;
+  top: calc(var(--receipt-remove-overhang) * -1);
+  inset-inline-end: calc(var(--receipt-remove-overhang) * -1);
   display: grid;
   place-items: center;
   width: var(--app-tap);

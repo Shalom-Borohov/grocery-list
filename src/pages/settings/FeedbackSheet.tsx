@@ -57,7 +57,6 @@ function FeedbackForm({ onClose }: Pick<FeedbackSheetProps, 'onClose'>) {
           <div className="quiet-text feedback-notes" role="status">
             <p>{SETTINGS_COPY.feedbackFooter}</p>
             {isCut && <p>{SETTINGS_COPY.feedbackTooLong}</p>}
-            {hasOpened && <p>{SETTINGS_COPY.feedbackOpened}</p>}
           </div>
           <button
             type="button"
@@ -67,6 +66,9 @@ function FeedbackForm({ onClose }: Pick<FeedbackSheetProps, 'onClose'>) {
           >
             {SETTINGS_COPY.openInGitHub}
           </button>
+          <div className="quiet-text feedback-notes" role="status">
+            {hasOpened && <p>{SETTINGS_COPY.feedbackOpened}</p>}
+          </div>
         </div>
       </IonContent>
     </>

@@ -167,7 +167,7 @@
 }
 
 .label-row.is-taken .entry-photo-button {
-  opacity: 0.6;
+  opacity: 0.75;
 }
 
 .list-verdict {
@@ -194,5 +194,5 @@
 }
 
 .entry-price {
-  font-weight: 600;
+  font-weight: 500;
 }

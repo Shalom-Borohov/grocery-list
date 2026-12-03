@@ -112,6 +112,12 @@ export const PlusIcon = () => (
   </SolidIcon>
 )
 
+export const MinusIcon = () => (
+  <SolidIcon size={ROUND_BUTTON_ICON_SIZE} viewBox="0 0 12 12">
+    <rect x="0" y="5" width="12" height="2" rx="1" />
+  </SolidIcon>
+)
+
 export const ChevronIcon = () => (
   <SolidIcon size={CHEVRON_ICON_SIZE} viewBox={CHEVRON_VIEW_BOX}>
     <path d="M10.4 1.2a1.6 1.6 0 0 0-2.3 0L.7 8.7a1.8 1.8 0 0 0 0 2.6l7.4 7.5a1.6 1.6 0 0 0 2.3-2.3L4 10l6.4-6.5a1.6 1.6 0 0 0 0-2.3z" />
@@ -128,20 +134,22 @@ export const LibraryIcon = () => (
   <SolidIcon size={ACTION_ICON_SIZE}>
     <path
       fillRule="evenodd"
-      d="M6 3h12a3 3 0 0 1 3 3v12a3 3 0 0 1-3 3H6a3 3 0 0 1-3-3V6a3 3 0 0 1 3-3zm0 2a1 1 0 0 0-1 1v9.6l3.6-3.4a1.4 1.4 0 0 1 1.9 0l2.3 2.1 2.4-2.2a1.4 1.4 0 0 1 1.9 0l1.9 1.8V6a1 1 0 0 0-1-1zm3.5 2a2 2 0 1 1 0 4 2 2 0 0 1 0-4z"
+      d="M6 3h12a3 3 0 0 1 3 3v12a3 3 0 0 1-3 3H6a3 3 0 0 1-3-3V6a3 3 0 0 1 3-3zM11 9a2 2 0 1 1-4 0 2 2 0 0 1 4 0zM5 18l4.5-5 3 3 3-3.5 3.5 4.5v1z"
     />
   </SolidIcon>
 )
 
+const TRAY_PATH = 'M7 9h10a3 3 0 0 1 3 3v6a3 3 0 0 1-3 3H7a3 3 0 0 1-3-3v-6a3 3 0 0 1 3-3z'
+
 export const ShareIcon = () => (
   <SolidIcon size={ACTION_ICON_SIZE}>
-    <path d="M12 2.6a1 1 0 0 1 .7.3l3.5 3.5a1 1 0 0 1-1.4 1.4L13 6v8a1 1 0 1 1-2 0V6L9.2 7.8a1 1 0 0 1-1.4-1.4l3.5-3.5a1 1 0 0 1 .7-.3zM6 10h2a1 1 0 1 1 0 2H7v7h10v-7h-1a1 1 0 1 1 0-2h2a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1v-9a1 1 0 0 1 1-1z" />
+    <path fillRule="evenodd" d={`${TRAY_PATH}M12 2l4.5 5h-3.4v9h-2.2V7H7.5z`} />
   </SolidIcon>
 )
 
 export const ImportIcon = () => (
   <SolidIcon size={ACTION_ICON_SIZE}>
-    <path d="M12 3a1 1 0 0 1 1 1v8l1.8-1.8a1 1 0 0 1 1.4 1.4l-3.5 3.5a1 1 0 0 1-1.4 0l-3.5-3.5a1 1 0 0 1 1.4-1.4L11 12V4a1 1 0 0 1 1-1zM6 10h1a1 1 0 1 1 0 2v7h10v-7a1 1 0 1 1 0-2h1a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1v-9a1 1 0 0 1 1-1z" />
+    <path fillRule="evenodd" d={`${TRAY_PATH}M10.9 3.1a1.1 1.1 0 0 1 2.2 0V11h3.4L12 16.5 7.5 11h3.4z`} />
   </SolidIcon>
 )
 

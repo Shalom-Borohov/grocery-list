@@ -6,8 +6,7 @@ const DATE_AND_TIME = new Intl.DateTimeFormat('he-IL', { dateStyle: 'short', tim
 export const SETTINGS_COPY = {
   title: COMMON_COPY.settings,
   backup: 'גיבוי',
-  storageNote:
-    'הנתונים שמורים רק בטלפון הזה. הגיבוי הוא קובץ zip אחד עם המצרכים, הרשימה, הקניות, הערכות, החנויות והתמונות, אז כדאי לייצא גיבוי מדי פעם.',
+  storageNote: 'הנתונים שמורים רק בטלפון הזה, אז כדאי לייצא גיבוי מדי פעם.',
   counts: (items: number, trips: number, photos: number) =>
     joinParts([COMMON_COPY.itemCount(items), COMMON_COPY.tripCount(trips), COMMON_COPY.photoCount(photos)]),
   lastBackup: (time: number) => `גיבוי אחרון: ${DATE_AND_TIME.format(time)}`,

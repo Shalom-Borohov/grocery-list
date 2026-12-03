@@ -1,5 +1,6 @@
 import { useId, useState } from 'react'
 import { INVALID_AMOUNT, type ParsedNumber, type StepDirection } from '../domain/amount'
+import { MinusIcon, PlusIcon } from './icons'
 import './Stepper.css'
 
 type StepperProps = {
@@ -58,7 +59,7 @@ export function Stepper(props: StepperProps) {
     <div className="stepper-field">
       <div className="stepper">
         <button type="button" className="stepper-step" aria-label={lessLabel} disabled={!canStepDown} onClick={() => step(-1)}>
-          −
+          <MinusIcon />
         </button>
         <input
           className="stepper-value num"
@@ -76,7 +77,7 @@ export function Stepper(props: StepperProps) {
           onChange={(event) => type(event.target.value)}
         />
         <button type="button" className="stepper-step" aria-label={moreLabel} disabled={!canStepUp} onClick={() => step(1)}>
-          +
+          <PlusIcon />
         </button>
       </div>
       <output className="visually-hidden" aria-live="polite">
