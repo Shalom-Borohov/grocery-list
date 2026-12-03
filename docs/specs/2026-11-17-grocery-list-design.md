@@ -169,6 +169,7 @@ Items marked **(assumed)** were settled without asking the owner and can be stru
 24. **Everything lives on the phone only, with a zip backup exported and imported by hand** from הגדרות. No account, no server, no sharing. Decided by the owner on 2026-11-17 (only me, on my phone); the zip is assumed, same as רכישות. Since 111 and 123 a backup can also be exported from the "משהו השתבש" screen and from the reminder row on רשימה; importing stays in הגדרות. Since 139 the backup also holds the shops.
 25. **Photos are stored twice, at most 1600 px and as a 240 px thumbnail.** (assumed, same as רכישות)
 26. **The stack is the one רכישות uses:** React, Ionic in iOS mode, Dexie, valibot, Vite with the PWA plugin, Vitest, oxlint, GitHub Pages from a public repo. The folder and repo are `grocery-list`. (assumed)
+145. **react-router stays on 6.x, with CVE-2026-139998 ignored in Trivy (`.trivyignore`) until 2027-03-02,** because `@ionic/react-router` 9.0.x supports only react-router below 7, and the fix exists only in 7.18.3 and 8.3.1. The ReDoS needs a crafted path in the URL hash and could at most freeze the owner's own tab. The upgrade is #75, once Ionic 9.1 ships; if the date passes first, Trivy fails again as a reminder. Decided by the owner on 2026-12-02 (#73).
 
 ### Not in the first version
 
