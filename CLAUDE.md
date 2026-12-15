@@ -16,7 +16,7 @@
 
 - `docs/specs/2026-11-17-grocery-list-design.md`: numbered decisions. Add new behaviour there as a new numbered decision.
 - `PRODUCT.md`: product principles.
-- `.impeccable/surfaces/src-app-tsx.md` and the chosen sketches in `.impeccable/mocks/decision/`: the visual system ("Shelf labels"). Screens are checked at 375×647, the owner's iPhone SE as a Home Screen app.
+- `DESIGN.md`: the visual system ("Shelf labels"). Screens are checked at 375×647, the owner's iPhone SE as a Home Screen app.
 
 ## Architecture
 
